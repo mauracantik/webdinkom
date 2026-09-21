@@ -8,11 +8,21 @@ use App\Http\Controllers\Admin\VerificationController as AdminVerificationContro
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Opd\DashboardController as OpdDashboardController;
 use App\Http\Controllers\Opd\SubmissionController as OpdSubmissionController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// --- Guest Routes ---
+// --- Root & Guest Routes ---
+Route::get('/', function () {
+    if (Auth::check()) {
+        return Auth::user()->role === 'master_admin' 
+            ? redirect()->route('admin.dashboard') 
+            : redirect()->route('opd.dashboard');
+    }
+    return redirect()->route('login');
+});
+
 Route::middleware('guest')->group(function () {
-    Route::get('/', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 });
 
@@ -34,9 +44,9 @@ Route::middleware(['auth', 'role:master_admin'])->prefix('admin')->name('admin.'
     Route::post('/verifikasi/{submission}/approve', [AdminVerificationController::class, 'approve'])->name('verifikasi.approve');
     Route::post('/verifikasi/{submission}/reject', [AdminVerificationController::class, 'reject'])->name('verifikasi.reject');
 
-    // 5. Pengumuman / Informasi Khusus OPD (Bisa dibatalkan sewaktu-waktu)
-    Route::resource('announcements', AdminAnnouncementController::class);
+    // 5. Pengumuman / Informasi Khusus OPD
     Route::patch('/announcements/{announcement}/toggle-cancel', [AdminAnnouncementController::class, 'toggleCancel'])->name('announcements.toggle-cancel');
+    Route::resource('announcements', AdminAnnouncementController::class)->except(['show']);
 });
 
 // --- Route Admin OPD ---
