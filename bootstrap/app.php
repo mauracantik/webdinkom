@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'role' => \App\Http\Middleware\CheckRole::class,
+        ]);
+
+        // Sisipkan header keamanan ke grup web
+        $middleware->web(append: [
+            function (Request $request, \Closure $next) {
+                $response = $next($request);
+
+                $response->headers->set('X-Frame-Options', 'DENY');
+                $response->headers->set('X-Content-Type-Options', 'nosniff');
+                $response->headers->set('X-XSS-Protection', '1; mode=block');
+                $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+                return $response;
+            },
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+    })->create();
