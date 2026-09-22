@@ -8,19 +8,16 @@ use App\Http\Controllers\Admin\VerificationController as AdminVerificationContro
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Opd\DashboardController as OpdDashboardController;
 use App\Http\Controllers\Opd\SubmissionController as OpdSubmissionController;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\NewsController as AdminNewsController;
+use App\Models\News;
 
-// --- Root & Guest Routes ---
 Route::get('/', function () {
-    if (Auth::check()) {
-        return Auth::user()->role === 'master_admin' 
-            ? redirect()->route('admin.dashboard') 
-            : redirect()->route('opd.dashboard');
-    }
-    return redirect()->route('login');
-});
+    $newsList = News::where('is_published', true)->latest('published_at')->take(3)->get();
+    return view('welcome', compact('newsList'));
+})->name('landing');
 
+// --- Guest / Login Routes ---
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
@@ -44,10 +41,14 @@ Route::middleware(['auth', 'role:master_admin'])->prefix('admin')->name('admin.'
     Route::post('/verifikasi/{submission}/approve', [AdminVerificationController::class, 'approve'])->name('verifikasi.approve');
     Route::post('/verifikasi/{submission}/reject', [AdminVerificationController::class, 'reject'])->name('verifikasi.reject');
 
-    // 5. Pengumuman / Informasi Khusus OPD
+    // 5. Pengumuman / Informasi Khusus OPD (Bisa dibatalkan sewaktu-waktu)
     Route::patch('/announcements/{announcement}/toggle-cancel', [AdminAnnouncementController::class, 'toggleCancel'])->name('announcements.toggle-cancel');
     Route::resource('announcements', AdminAnnouncementController::class)->except(['show']);
+    
+    //6. berita
+    Route::resource('news', AdminNewsController::class);
 });
+
 
 // --- Route Admin OPD ---
 Route::middleware(['auth', 'role:opd'])->prefix('opd')->name('opd.')->group(function () {
