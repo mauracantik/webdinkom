@@ -9,20 +9,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('submissions', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('opd_id')->constrained('opds')->cascadeOnDelete();
-            $table->foreignId('category_id')->constrained('categories')->cascadeOnDelete();
-            $table->text('link_url');
-            $table->text('notes_opd')->nullable();
-            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
-            $table->foreignId('verified_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->text('rejection_reason')->nullable();
-            $table->timestamp('verified_at')->nullable();
-            $table->timestamps();
-
-            // Satu OPD hanya memiliki satu record aktif per kategori
-            $table->unique(['opd_id', 'category_id']);
-        });
+    $table->id();
+    $table->foreignId('opd_id')->constrained()->cascadeOnDelete();
+    $table->foreignId('indicator_id')->constrained()->cascadeOnDelete(); // Mengarah ke indikator
+    $table->text('file_link'); // Link Google Drive / berkas bukti
+    $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+    $table->text('rejection_reason')->nullable();
+    $table->timestamps();
+});
     }
 
     public function down(): void

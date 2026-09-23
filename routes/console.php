@@ -1,3 +1,5 @@
+<?php
+
 use Illuminate\Support\Facades\Schedule;
 
 // Jalankan pengecekan tenggat setiap hari jam 8 pagi

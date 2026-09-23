@@ -40,7 +40,7 @@ class NewsController extends Controller
             'title' => $request->title,
             'slug' => Str::slug($request->title) . '-' . Str::random(5),
             'excerpt' => $request->excerpt,
-            'content' => $request['content'],,
+            'content' => $request['content'],
             'published_at' => $request->published_at,
             'image' => $imagePath,
             'is_published' => $request->boolean('is_published'),
