@@ -44,4 +44,8 @@ class Opd extends Model
             ->join('categories', 'submissions.category_id', '=', 'categories.id')
             ->sum('categories.weight');
     }
+    public function posts()
+{
+    return $this->hasMany(OpdPost::class);
+}
 }

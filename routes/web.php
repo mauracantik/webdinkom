@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\NewsController as AdminNewsController;
 // Controller OPD
 use App\Http\Controllers\Opd\DashboardController as OpdDashboardController;
 use App\Http\Controllers\Opd\SubmissionController as OpdSubmissionController;
+use App\Http\Controllers\Opd\PostController as OpdPostController;
 
 // --- 1. Landing Page Publik ---
 Route::get('/', function () {
@@ -31,9 +32,8 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// --- 3. Panel Kendali Master Admin Dinkominfo ---
+// --- 3. Panel Kendali Master Admin ---
 Route::middleware(['auth', 'role:master_admin'])->prefix('admin')->name('admin.')->group(function () {
-    // Dashboard Admin
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Kelola Akun OPD
@@ -42,7 +42,7 @@ Route::middleware(['auth', 'role:master_admin'])->prefix('admin')->name('admin.'
     // Kategori Penilaian (CRUD)
     Route::resource('categories', AdminCategoryController::class);
 
-    // Indikator Penilaian di bawah Kategori tertentu
+    // Indikator Penilaian di bawah Kategori
     Route::prefix('categories/{category}')->name('categories.indicators.')->group(function () {
         Route::post('/indicators', [AdminIndicatorController::class, 'store'])->name('store');
         Route::put('/indicators/{indicator}', [AdminIndicatorController::class, 'update'])->name('update');
@@ -58,18 +58,20 @@ Route::middleware(['auth', 'role:master_admin'])->prefix('admin')->name('admin.'
     Route::patch('/announcements/{announcement}/toggle-cancel', [AdminAnnouncementController::class, 'toggleCancel'])->name('announcements.toggle-cancel');
     Route::resource('announcements', AdminAnnouncementController::class)->except(['show']);
 
-    // Berita OPD (CRUD Landing Page)
+    // Berita OPD
     Route::resource('news', AdminNewsController::class);
 });
 
 // --- 4. Panel Kendali OPD ---
 Route::middleware(['auth', 'role:opd'])->prefix('opd')->name('opd.')->group(function () {
-    // Dashboard OPD
     Route::get('/dashboard', [OpdDashboardController::class, 'index'])->name('dashboard');
 
-    // Pengumpulan / Update Bukti Per Indikator
-    Route::post('/submission/{indicator}', [OpdSubmissionController::class, 'storeOrUpdate'])->name('submission.store');
+    // Publikasi Berita (+5 Poin)
+    Route::post('/posts', [OpdPostController::class, 'store'])->name('posts.store');
+    Route::delete('/posts/{post}', [OpdPostController::class, 'destroy'])->name('posts.destroy');
 
-    // Notifikasi Tenggat
+Route::post('/submission/{indicator}', [OpdSubmissionController::class, 'storeOrUpdate'])->name('submission.store');
+
+    // Notifikasi
     Route::patch('/notifications/{notification}/read', [OpdDashboardController::class, 'markNotificationRead'])->name('notifications.read');
 });

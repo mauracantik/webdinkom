@@ -7,6 +7,7 @@ use App\Models\Announcement;
 use App\Models\Category;
 use App\Models\ComplianceNotification;
 use App\Models\Opd;
+use App\Models\OpdPost;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -17,38 +18,56 @@ class DashboardController extends Controller
         $opd = $user->opd;
 
         if (!$opd) {
-            abort(403, 'User tidak terasosiasi dengan OPD.');
+            abort(403, 'User tidak terasosiasi dengan data OPD.');
         }
 
-        // 1. Ambil seluruh kategori berkas aktif beserta submission milik OPD ini
+        // 1. Ambil seluruh kategori aktif beserta indikator dan submission milik OPD ini
         $categories = Category::where('is_active', true)
-            ->with(['submissions' => function ($query) use ($opd) {
-                $query->where('opd_id', $opd->id);
-            }])
+            ->with([
+                'indicators.submissions' => function ($query) use ($opd) {
+                    $query->where('opd_id', $opd->id);
+                }
+            ])
             ->get();
 
-        // 2. Hitung total skor kepatuhan OPD yang sedang login saat ini
-        $myScore = (float) $opd->submissions()
-            ->where('status', 'approved')
-            ->whereHas('category', function ($query) {
-                $query->where('is_scored', true)->where('is_active', true);
-            })
-            ->join('categories', 'submissions.category_id', '=', 'categories.id')
-            ->sum('categories.weight');
+        // 2 & 3. Hitung skor langsung dari bobot indikator & progres pengumpulan berkas
+        $myScore = 0;
+        $totalIndicatorsCount = 0;
+        $submittedIndicatorsCount = 0;
 
-        // 3. Hitung persentase kelengkapan berkas yang sudah di-submit
-        $totalCategoriesCount = $categories->count();
-        $submittedCount = $opd->submissions()->count();
-        $progressPercent = $totalCategoriesCount > 0 
-            ? round(($submittedCount / $totalCategoriesCount) * 100) 
+        foreach ($categories as $category) {
+            foreach ($category->indicators as $indicator) {
+                $totalIndicatorsCount++;
+
+                $sub = $indicator->submissions->first();
+                if ($sub) {
+                    $submittedIndicatorsCount++;
+                    // Kalau approved, jumlahkan LANGSUNG persentase bobot indikatornya
+                    if ($sub->status === 'approved') {
+                        $myScore += (float) $indicator->weight;
+                    }
+                }
+            }
+        }
+
+        $myScore = round($myScore, 2);
+
+        // Progres berkas: jumlah indikator yang diunggah / total seluruh indikator
+        $progressPercent = $totalIndicatorsCount > 0 
+            ? round(min(100, ($submittedIndicatorsCount / $totalIndicatorsCount) * 100)) 
             : 0;
 
-        // 4. Hitung Leaderboard Peringkat Kepatuhan 10 Besar (Top 10)
-        $top10Opds = Opd::with(['submissions.category'])->get()
+        // 4. Hitung Leaderboard 10 Besar (Top 10) - Langsung menjumlahkan bobot indikator yang approved
+        $top10Opds = Opd::with([
+            'submissions' => function ($q) {
+                $q->where('status', 'approved')
+                  ->whereNotNull('indicator_id')
+                  ->with('indicator');
+            }
+        ])->get()
             ->map(function ($item) {
-                $score = $item->submissions
-                    ->filter(fn($sub) => $sub->status === 'approved' && $sub->category?->is_scored && $sub->category?->is_active)
-                    ->sum(fn($sub) => (float) $sub->category->weight);
+                // Jumlahkan langsung bobot indikator yang disetujui untuk OPD ini
+                $score = $item->submissions->sum(fn($sub) => (float) ($sub->indicator?->weight ?? 0));
 
                 return (object) [
                     'id'          => $item->id,
@@ -60,16 +79,20 @@ class DashboardController extends Controller
             ->take(10)
             ->values();
 
-        // 5. Ambil Pengumuman aktif dari Dinkominfo
+        // 5. Pengumuman aktif dan notifikasi belum dibaca
         $announcements = Announcement::where('status', 'published')
             ->latest()
             ->take(5)
             ->get();
-            
+
         $notifications = ComplianceNotification::where('opd_id', $opd->id)
             ->where('is_read', false)
             ->latest()
             ->get();
+
+        // 6. Data Publikasi Berita / Instagram OPD (5 Poin per Postingan)
+        $posts = OpdPost::where('opd_id', $opd->id)->latest()->get();
+        $publicationPoints = $posts->count() * 5;
 
         return view('opd.dashboard', compact(
             'opd',
@@ -78,7 +101,9 @@ class DashboardController extends Controller
             'progressPercent',
             'top10Opds',
             'announcements',
-            'notifications'
+            'notifications',
+            'posts',
+            'publicationPoints'
         ));
     }
 

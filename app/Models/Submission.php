@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Submission extends Model
 {
@@ -13,6 +12,7 @@ class Submission extends Model
     protected $fillable = [
         'opd_id',
         'category_id',
+        'indicator_id',
         'link_url',
         'notes_opd',
         'status',
@@ -21,24 +21,34 @@ class Submission extends Model
         'verified_at',
     ];
 
-    protected function casts(): array
+    /**
+     * Relasi ke Indicator
+     */
+    public function indicator()
     {
-        return [
-            'verified_at' => 'datetime',
-        ];
+        return $this->belongsTo(Indicator::class);
     }
 
-    public function opd(): BelongsTo
+    /**
+     * Relasi ke OPD
+     */
+    public function opd()
     {
         return $this->belongsTo(Opd::class);
     }
 
-    public function category(): BelongsTo
+    /**
+     * Relasi ke Category
+     */
+    public function category()
     {
         return $this->belongsTo(Category::class);
     }
 
-    public function verifier(): BelongsTo
+    /**
+     * Relasi ke Admin yang memverifikasi berkas (Penyebab Error)
+     */
+    public function verifier()
     {
         return $this->belongsTo(User::class, 'verified_by');
     }
