@@ -11,48 +11,41 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalActiveCategories = Category::where('is_active', true)->count();
-        $allOpds = Opd::with(['submissions.category'])->get();
+        // 1. Statistik Kartu Atas
+        $totalOpd = Opd::count();
+        $totalCategories = Category::count();
+        $pendingSubmissionsCount = Submission::where('status', 'pending')->count();
+        $approvedSubmissionsCount = Submission::where('status', 'approved')->count();
 
-        // 1. Hitung skor & status kepatuhan per OPD
-        $opdStats = $allOpds->map(function ($opd) use ($totalActiveCategories) {
-            $approvedSubmissions = $opd->submissions->filter(function ($sub) {
-                return $sub->status === 'approved' && $sub->category?->is_active;
-            });
+        // 2. Top 5 Kepatuhan OPD (Hitung langsung dari bobot indikator yang disetujui)
+        $topOpds = Opd::with([
+            'submissions' => function ($q) {
+                $q->where('status', 'approved')
+                  ->whereNotNull('indicator_id')
+                  ->with('indicator');
+            }
+        ])->get()
+            ->map(function ($opd) {
+                // Jumlahkan bobot indikator yang disetujui
+                $score = $opd->submissions->sum(fn($sub) => (float) ($sub->indicator?->weight ?? 0));
 
-            // Akumulasi bobot kategori yang bernilai skor (is_scored = true)
-            $totalScore = $approvedSubmissions->sum(function ($sub) {
-                return $sub->category->is_scored ? (float) $sub->category->weight : 0;
-            });
+                return (object) [
+                    'id'          => $opd->id,
+                    'nama_opd'    => $opd->nama_opd,
+                    'kode_opd'    => $opd->kode_opd ?? '-',
+                    'total_score' => round($score, 2),
+                ];
+            })
+            ->sortByDesc('total_score')
+            ->take(5)
+            ->values();
 
-            $totalSubmitted = $opd->submissions->count();
-            $pendingReview = $opd->submissions->where('status', 'pending')->count();
-            $isComplete = ($totalActiveCategories > 0) && ($totalSubmitted >= $totalActiveCategories);
-
-            return (object) [
-                'id'              => $opd->id,
-                'kode_opd'        => $opd->kode_opd,
-                'nama_opd'        => $opd->nama_opd,
-                'total_score'     => round($totalScore, 2),
-                'total_submitted' => $totalSubmitted,
-                'pending_review'  => $pendingReview,
-                'is_complete'     => $isComplete,
-            ];
-        });
-
-        // 2. Leaderboard 5 Teratas
-        $top5Opds = $opdStats->sortByDesc('total_score')->take(5)->values();
-
-        // 3. OPD belum lengkap mengumpulkan
-        $incompleteOpds = $opdStats->filter(fn($item) => !$item->is_complete)->values();
-
-        // 4.  card dashboard
-        $stats = [
-            'total_opd'          => $allOpds->count(),
-            'total_categories'   => $totalActiveCategories,
-            'pending_verifikasi' => Submission::where('status', 'pending')->count(),
-        ];
-
-        return view('admin.dashboard', compact('stats', 'top5Opds', 'incompleteOpds', 'opdStats'));
+        return view('admin.dashboard', compact(
+            'totalOpd',
+            'totalCategories',
+            'pendingSubmissionsCount',
+            'approvedSubmissionsCount',
+            'topOpds'
+        ));
     }
 }

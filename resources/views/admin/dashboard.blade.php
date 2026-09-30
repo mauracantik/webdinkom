@@ -33,10 +33,10 @@
     <div class="box">
         <h3>Statistik Sistem</h3>
         <ul>
-            <li>Total OPD: <strong>{{ $totalOpd ?? 33 }}</strong></li>
-            <li>Total Kategori: <strong>{{ $totalCategories ?? 0 }}</strong></li>
-            <li>Berkas Menunggu Review: <strong>{{ $pendingSubmissionsCount ?? 0 }}</strong></li>
-            <li>Berkas Approved: <strong>{{ $approvedSubmissionsCount ?? 0 }}</strong></li>
+            <li>Total OPD: <strong>{{ $totalOpd }}</strong></li>
+            <li>Total Kategori: <strong>{{ $totalCategories }}</strong></li>
+            <li>Berkas Menunggu Review: <strong>{{ $pendingSubmissionsCount }}</strong></li>
+            <li>Berkas Approved: <strong>{{ $approvedSubmissionsCount }}</strong></li>
         </ul>
     </div>
 
@@ -52,19 +52,19 @@
                 </tr>
             </thead>
             <tbody>
-    @forelse($topOpds ?? [] as $index => $item)
-        <tr>
-            <td>{{ $index + 1 }}</td>
-            <td>{{ data_get($item, 'nama_opd', '-') }}</td>
-            <td>{{ data_get($item, 'kode_opd', '-') }}</td>
-            <td>{{ data_get($item, 'total_score', 0) }} Poin</td>
-        </tr>
-    @empty
-        <tr>
-            <td colspan="4">Belum ada data nilai.</td>
-        </tr>
-    @endforelse
-</tbody>
+                @forelse($topOpds as $index => $item)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $item->nama_opd }}</td>
+                        <td>{{ $item->kode_opd }}</td>
+                        <td><strong>{{ $item->total_score }}%</strong></td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4">Belum ada data nilai.</td>
+                    </tr>
+                @endforelse
+            </tbody>
         </table>
     </div>
 
