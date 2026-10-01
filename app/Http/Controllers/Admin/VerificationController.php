@@ -3,72 +3,75 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
+use App\Models\Opd;
 use App\Models\Submission;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class VerificationController extends Controller
 {
-    /**
-     * Menampilkan daftar seluruh submission dari OPD.
-     * Mendukung pencarian dan filter berdasarkan status / kategori.
-     */
-    public function index(Request $request)
+    // 1. Halaman Ranking Kepatuhan OPD + Tombol Aksi
+    public function index()
     {
-        $status = $request->query('status');
-        $categoryId = $request->query('category_id');
+        $opds = Opd::with([
+            'submissions' => function ($q) {
+                $q->where('status', 'approved')
+                  ->whereNotNull('indicator_id')
+                  ->with('indicator');
+            }
+        ])->get()
+            ->map(function ($opd) {
+                $score = $opd->submissions->sum(fn($sub) => (float) ($sub->indicator?->weight ?? 0));
+                $score = round($score, 2);
 
-        $submissions = Submission::with(['opd', 'category', 'verifier'])
-            ->when($status, function ($query, $status) {
-                return $query->where('status', $status);
+                $statusLabel = match (true) {
+                    $score >= 90 => ['text' => 'Sangat Baik', 'class' => 'bg-green-100 text-green-700'],
+                    $score >= 75 => ['text' => 'Baik', 'class' => 'bg-blue-100 text-blue-700'],
+                    $score >= 60 => ['text' => 'Cukup', 'class' => 'bg-yellow-100 text-yellow-700'],
+                    default      => ['text' => 'Kurang', 'class' => 'bg-red-100 text-red-700'],
+                };
+
+                // Hitung berkas yang butuh review khusus OPD ini
+                $pendingCount = Submission::where('opd_id', $opd->id)->where('status', 'pending')->count();
+
+                return (object) [
+                    'id'           => $opd->id,
+                    'nama_opd'     => $opd->nama_opd,
+                    'kode_opd'     => $opd->kode_opd ?? '-',
+                    'score'        => $score,
+                    'status'       => $statusLabel,
+                    'pending_count'=> $pendingCount,
+                ];
             })
-            ->when($categoryId, function ($query, $categoryId) {
-                return $query->where('category_id', $categoryId);
-            })
-            ->latest('updated_at')
-            ->paginate(15)
-            ->withQueryString();
+            ->sortByDesc('score')
+            ->values();
 
-        $categories = Category::where('is_active', true)->get();
-
-        return view('admin.verifikasi', compact('submissions', 'categories', 'status', 'categoryId'));
+        return view('admin.verifikasi.index', compact('opds'));
     }
 
-    /**
-     * Menyetujui (Approve) berkas submission OPD.
-     */
-    public function approve(Submission $submission)
+    // 2. Halaman Khusus Berkas Milik 1 OPD Saja
+    public function showOpd(Opd $opd)
     {
-        $submission->update([
-            'status'           => 'approved',
-            'verified_by'      => Auth::id(),
-            'rejection_reason' => null, // Bersihkan alasan penolakan jika sebelumnya pernah ditolak
-            'verified_at'      => now(),
-        ]);
+        $submissions = Submission::with(['category', 'indicator'])
+            ->where('opd_id', $opd->id)
+            ->get();
 
-        return redirect()->back()->with('success', "Berkas milik {$submission->opd->nama_opd} pada kategori '{$submission->category->name}' berhasil disetujui.");
+        return view('admin.verifikasi.show', compact('opd', 'submissions'));
     }
 
-    /**
-     * Menolak (Reject) berkas submission OPD dan mengirimkan alasan penolakan.
-     */
-    public function reject(Request $request, Submission $submission)
+    // 3. Aksi Approve / Reject
+    public function updateStatus(Request $request, Submission $submission)
     {
-        $validated = $request->validate([
-            'rejection_reason' => 'required|string|min:5|max:1000',
-        ], [
-            'rejection_reason.required' => 'Alasan penolakan wajib diisi agar OPD dapat memperbaikinya.',
-            'rejection_reason.min'      => 'Alasan penolakan minimal 5 karakter.',
+        $request->validate([
+            'status' => 'required|in:approved,rejected',
+            'rejection_reason' => 'nullable|string|max:1000',
         ]);
 
         $submission->update([
-            'status'           => 'rejected',
-            'verified_by'      => Auth::id(),
-            'rejection_reason' => $validated['rejection_reason'],
-            'verified_at'      => now(),
+            'status'           => $request->status,
+            'rejection_reason' => $request->status === 'rejected' ? $request->rejection_reason : null,
+            'verified_by'      => auth()->id(),
         ]);
 
-        return redirect()->back()->with('warning', "Berkas milik {$submission->opd->nama_opd} ditolak. Alasan penolakan berhasil dikirimkan sebagai feedback.");
+        return back()->with('success', 'Status berkas berhasil diperbarui!');
     }
 }
