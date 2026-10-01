@@ -1,281 +1,437 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <title>Dashboard OPD - SIMONEVKOM</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard OPD - SIMONEVKOM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style type="text/tailwindcss">
+@layer components{
+body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.card{@apply rounded-xl bg-white shadow-[0_3px_10px_rgba(30,60,120,.2)];background-image:linear-gradient(135deg,#fff 45%,#e6f0ff)}
+.ic{@apply h-5 w-5 shrink-0 fill-none stroke-current stroke-2;stroke-linecap:round;stroke-linejoin:round}
+.pill{@apply rounded-full px-3 py-1 text-xs font-semibold}
+.th{@apply px-3 py-2 text-left text-xs font-bold}
+.nav{@apply flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-left text-sm font-semibold}
+}
+</style>
+
 </head>
-<body>
+<body class="min-h-screen bg-white text-slate-800">
+<svg width="0" height="0" class="absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 12h6M9 16h6"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0v4l2 3H4l2-3zM10 19a2 2 0 004 0"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6 19c1-3 3-4 6-4s5 1 6 4"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><rect x="4" y="3" width="14" height="18" rx="1"/><path d="M8 8h6M8 12h6M8 16h3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H7M7 1L4 4l3 3"/></symbol>
+</defs></svg>
 
-    <!-- Header & Navigasi -->
-    <p>
-        <strong>SIMONEVKOM - Panel OPD ({{ $opd->nama_opd }})</strong> | 
-        <a href="{{ route('opd.dashboard') }}">Dashboard</a> | 
-        <a href="#pengumuman-notifikasi" style="font-weight: bold; color: {{ $notifications->count() > 0 ? 'red' : '#0066cc' }};">
-            🔔 Notifikasi ({{ $notifications->count() }} Baru)
-        </a> |
+@php
+    // Hanya olah data tampilan dari variabel yang sudah dikirim controller
+    $p = fn($n, $t) => $t > 0 ? round($n / $t * 100, 2) : 0;
+    $catStats = $categories->map(function ($cat) use ($p) {
+        $s = $cat->indicators->map(fn($i) => $i->submissions->first());
+        $t = $s->count();
+        $l = $s->filter(fn($x) => $x && $x->status === 'approved')->count();
+        $b = $s->filter(fn($x) => $x && $x->status !== 'approved')->count();
+        return ['cat' => $cat, 't' => $t, 'l' => $l, 'b' => $b, 'n' => $t - $l - $b, 'p' => $p($l, $t)];
+    });
+    // Tab Berita selalu ada (berisi publikasi); kalau belum ada kategori "Berita" di DB, dibuatkan tab virtual
+    $tabs = $catStats->contains(fn($c) => strcasecmp(trim($c['cat']->name), 'Berita') === 0)
+        ? $catStats
+        : $catStats->concat([[
+            'cat' => (object) ['id' => 'berita', 'name' => 'Berita', 'weight' => null, 'deadline' => null, 'description' => null, 'indicators' => collect()],
+            't' => 0, 'l' => 0, 'b' => 0, 'n' => 0, 'p' => 0,
+        ]]);
+    $total = $catStats->sum('t'); $cL = $catStats->sum('l'); $cB = $catStats->sum('b'); $cN = $catStats->sum('n');
+    $diinput = $cL + $cB;
+    $dA = $p($cL, $total); $dB = $dA + $p($cB, $total);
+@endphp
 
-        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-            @csrf
-            <button type="submit">Logout</button>
-        </form>
-    </p>
-
-    <hr>
-
-    <h1>Dashboard Instansi: {{ $opd->nama_opd }} ({{ $opd->kode_opd }})</h1>
-
-    @if(session('success'))
-        <p style="color: green; font-weight: bold;">{{ session('success') }}</p>
-    @endif
-
-    @if(session('error'))
-        <p style="color: red; font-weight: bold;">{{ session('error') }}</p>
-    @endif
-
-    @if($errors->any())
-        <p style="color: red; font-weight: bold;">{{ $errors->first() }}</p>
-    @endif
-
-    <!-- Kotak Notifikasi & Pengumuman -->
-    <div id="pengumuman-notifikasi" style="background-color: #f7f7f7; padding: 12px; border: 1px solid #bbb; margin-bottom: 20px;">
-        <h3>🔔 Pengumuman & Pemberitahuan</h3>
-
-        @if($notifications->count() > 0)
-            <p><strong>Pemberitahuan Khusus Instansi Anda:</strong></p>
-            <ul>
-                @foreach($notifications as $notif)
-                    <li>
-                        {{ $notif->message ?? $notif->title }} ({{ $notif->created_at->diffForHumans() }})
-                        <form action="{{ route('opd.notifications.read', $notif->id) }}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit" style="font-size: 11px;">[Tandai Dibaca]</button>
-                        </form>
-                    </li>
-                @endforeach
-            </ul>
-        @else
-            <p><em>Tidak ada notifikasi kepatuhan yang belum dibaca.</em></p>
-        @endif
-
-        <h4>Pengumuman Resmi Dinkominfo:</h4>
-        @forelse($announcements as $ann)
-            <div style="border-left: 3px solid #0066cc; padding-left: 8px; margin-bottom: 8px;">
-                <strong>{{ $ann->title }}</strong> <small>({{ $ann->created_at->format('d M Y') }})</small><br>
-                <span>{{ $ann->content }}</span>
-            </div>
-        @empty
-            <p><em>Belum ada pengumuman resmi yang diterbitkan.</em></p>
-        @endforelse
+<!-- Sidebar -->
+<aside class="fixed inset-y-0 left-0 z-20 hidden w-56 bg-[#16396f] text-white md:block">
+    <div class="flex items-center gap-3 border-b border-white/30 px-5 py-5">
+        <span class="grid h-9 w-9 place-items-center rounded-full bg-amber-400 text-[10px] font-bold text-[#16396f]">LOGO</span>
+        <b class="text-lg tracking-wide">SIMONEVKOM</b>
     </div>
+    <nav class="space-y-1 p-3">
+        <button type="button" data-view="dashboard" class="nav"><svg class="ic"><use href="#i-home"/></svg>Dashboard</button>
+        <button type="button" data-view="penilaian" class="nav"><svg class="ic"><use href="#i-clip"/></svg>Penilaian</button>
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit" class="nav hover:bg-white/10"><svg class="ic"><use href="#i-out"/></svg>Logout</button>
+        </form>
+    </nav>
+</aside>
 
-    <!-- Bagian 1: Ringkasan Kinerja -->
-    <h3>1. Ringkasan Kinerja Instansi</h3>
-    <table border="1" cellpadding="6" cellspacing="0">
-        <tr>
-            <td><strong>Total Skor Kepatuhan Berkas:</strong></td>
-            <td><strong>{{ $myScore }}%</strong></td>
-        </tr>
-        <tr>
-            <td><strong>Progres Pengumpulan Berkas:</strong></td>
-            <td>{{ $progressPercent }}% Selesai</td>
-        </tr>
-        <tr>
-            <td><strong>Total Postingan Berita (Web & IG):</strong></td>
-            <td>{{ $posts->count() }} Tautan</td>
-        </tr>
-        <tr>
-            <td><strong>Skor Publikasi Berita (+5/post):</strong></td>
-            <td><strong>{{ $publicationPoints }} Poin</strong></td>
-        </tr>
-    </table>
-
-    <br><hr>
-
-    <!-- Bagian 2: Pengumpulan Tugas Bukti Per Indikator -->
-    <h3>2. Pengumpulan Tugas / Bukti Dokumen Kepatuhan</h3>
-    <p>Silakan isi tautan bukti berkas untuk masing-masing indikator di bawah ini:</p>
-
-    @forelse($categories as $cat)
-        <div style="border: 2px solid #666; padding: 14px; margin-bottom: 20px; background-color: #fafafa;">
-            <h3 style="margin-top: 0;">Kategori: {{ $cat->name }} (Bobot Kategori: {{ $cat->weight }}%)</h3>
-            <p>
-                <strong>Tenggat:</strong> {{ \Carbon\Carbon::parse($cat->deadline)->format('d M Y, H:i') }} WIB | 
-                <em>{{ $cat->description }}</em>
-            </p>
-
-            <table border="1" cellpadding="6" cellspacing="0" width="100%" bgcolor="#ffffff">
-                <thead>
-                    <tr bgcolor="#eeeeee">
-                        <th width="40">No</th>
-                        <th>Indikator Penilaian</th>
-                        <th width="80">Bobot</th>
-                        <th width="130">Status</th>
-                        <th>Tautan Bukti & Form Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($cat->indicators as $idx => $ind)
-                        @php
-                            // Ambil submission milik OPD ini spesifik untuk indikator ini
-                            $sub = $ind->submissions->first();
-                        @endphp
-                        <tr>
-                            <td align="center">{{ $idx + 1 }}</td>
-                            <td>
-                                <strong>{{ $ind->name }}</strong>
-                                <br><small>{{ $ind->description ?? '-' }}</small>
-                            </td>
-                            <td align="center">{{ $ind->weight }}%</td>
-                            <td align="center">
-                                @if(!$sub)
-                                    <span style="color: red; font-weight: bold;">Belum Unggah</span>
-                                @elseif($sub->status === 'approved')
-                                    <span style="color: green; font-weight: bold;">Disetujui</span>
-                                @elseif($sub->status === 'rejected')
-                                    <span style="color: red; font-weight: bold;">Ditolak</span>
-                                    <br><small style="color: #444;">Alasan: {{ $sub->rejection_reason }}</small>
-                                @else
-                                    <span style="color: orange; font-weight: bold;">Menunggu Review</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if(!$sub || $sub->status !== 'approved')
-                                    <form action="{{ route('opd.submission.store', $ind->id) }}" method="POST">
-                                        @csrf
-                                        <table cellpadding="2" style="border: none; width: 100%;">
-                                            <tr>
-                                                <td>
-                                                    <input type="url" name="link_url" style="width: 95%;" placeholder="https://drive.google.com/..." value="{{ $sub->link_url ?? '' }}" required>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    <input type="text" name="notes_opd" style="width: 95%;" placeholder="Catatan opsional..." value="{{ $sub->notes_opd ?? '' }}">
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
-                                                    <button type="submit">{{ $sub ? 'Update Link' : 'Kirim Bukti' }}</button>
-                                                </td>
-                                            </tr>
-                                        </table>
-                                    </form>
-                                @else
-                                    <a href="{{ $sub->link_url }}" target="_blank">Lihat Tautan Bukti</a>
-                                    @if($sub->notes_opd)
-                                        <br><small>Catatan: {{ $sub->notes_opd }}</small>
-                                    @endif
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" align="center"><em>Belum ada indikator untuk kategori ini.</em></td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+<div class="md:pl-56">
+    <!-- Topbar -->
+    <header class="relative flex items-start justify-between px-6 pt-5">
+        <div>
+            <h1 id="ttl" class="text-xl font-bold text-[#1a3f7a]">Dashboard</h1>
+            <p id="sub" class="hidden text-sm text-[#1a3f7a]">Lengkapi penilaian berdasarkan indikator yang tersedia</p>
         </div>
-    @empty
-        <p><em>Belum ada tugas/kategori yang aktif dari Master Admin.</em></p>
-    @endforelse
+        <div class="flex items-center gap-5 text-[#1a3f7a]">
+            <button id="bell" type="button" class="relative" aria-label="Notifikasi">
+                <svg class="ic h-6 w-6 fill-current"><use href="#i-bell"/></svg>
+                @if($notifications->count() > 0)<span class="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-red-500"></span>@endif
+            </button>
+            <b class="text-lg">Admin</b>
+            <svg class="ic h-9 w-9"><use href="#i-user"/></svg>
+        </div>
 
-    <!-- Bagian 3: Input Publikasi Berita / IG (+5 Poin) -->
-    <h3>3. Input Publikasi Berita / Instagram (+5 Poin)</h3>
-    <form action="{{ route('opd.posts.store') }}" method="POST">
-        @csrf
-        <table cellpadding="4">
-            <tr>
-                <td><label for="platform">Platform:</label></td>
-                <td>
-                    <select name="platform" id="platform" required>
-                        <option value="instagram">Instagram</option>
-                        <option value="website">Website Resmi</option>
-                    </select>
-                </td>
-            </tr>
-            <tr>
-                <td><label for="title">Judul Postingan:</label></td>
-                <td><input type="text" name="title" id="title" size="45" placeholder="Misal: Siaran Pers Rapat Koordinasi" required></td>
-            </tr>
-            <tr>
-                <td><label for="url">Tautan (URL):</label></td>
-                <td><input type="url" name="url" id="url" size="55" placeholder="https://..." required></td>
-            </tr>
-            <tr>
-                <td></td>
-                <td><button type="submit">Kirim Postingan (+5 Poin)</button></td>
-            </tr>
-        </table>
-    </form>
+        <!-- Popup Notifikasi -->
+        <div id="pengumuman-notifikasi" class="absolute right-16 top-14 z-30 hidden w-[min(92vw,560px)] rounded-md border border-slate-300 bg-white shadow-lg">
+            <h3 class="border-b border-slate-400 px-6 py-3 font-bold text-slate-900">Notifikasi</h3>
+            <div class="max-h-[70vh] space-y-3 overflow-y-auto p-4">
+                @forelse($notifications as $notif)
+                    <div class="rounded-md bg-[#d8e2ee] p-4 text-sm">
+                        <div class="flex items-center gap-2 font-bold">
+                            <svg class="ic fill-amber-300 stroke-amber-600"><use href="#i-warn"/></svg>
+                            <svg class="ic h-4 w-4 text-red-500"><use href="#i-clock"/></svg>
+                            {{ $notif->title ?? $notif->message }}
+                        </div>
+                        @if($notif->title && $notif->message)<p class="mt-1 pl-7">{{ $notif->message }}</p>@endif
+                        <div class="mt-1 flex items-center justify-between pl-7 text-xs text-slate-500">
+                            <span>{{ $notif->created_at->diffForHumans() }}</span>
+                            <form action="{{ route('opd.notifications.read', $notif->id) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="font-semibold text-[#16396f] hover:underline">Tandai Dibaca</button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <p class="p-2 text-sm italic text-slate-500">Tidak ada notifikasi kepatuhan yang belum dibaca.</p>
+                @endforelse
+            </div>
+        </div>
+    </header>
 
-    <br>
-    <h4>Riwayat Publikasi yang Dikirim</h4>
-    <table border="1" cellpadding="6" cellspacing="0" width="100%">
-        <thead>
-            <tr bgcolor="#f2f2f2">
-                <th width="40">No</th>
-                <th width="100">Platform</th>
-                <th>Judul Postingan</th>
-                <th>Tautan</th>
-                <th width="80">Poin</th>
-                <th width="80">Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($posts as $idx => $post)
-                <tr>
-                    <td align="center">{{ $idx + 1 }}</td>
-                    <td align="center">{{ strtoupper($post->platform) }}</td>
-                    <td>{{ $post->title }}</td>
-                    <td><a href="{{ $post->url }}" target="_blank">{{ $post->url }}</a></td>
-                    <td align="center">+{{ $post->points }}</td>
-                    <td align="center">
-                        <form action="{{ route('opd.posts.destroy', $post->id) }}" method="POST" onsubmit="return confirm('Hapus tautan ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6" align="center">Belum ada tautan berita yang diunggah.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+    <main class="space-y-5 px-6 pb-12 pt-4">
+        @if(session('success'))<p class="rounded-md bg-green-100 px-4 py-2 text-sm font-semibold text-green-700">{{ session('success') }}</p>@endif
+        @if(session('error'))<p class="rounded-md bg-red-100 px-4 py-2 text-sm font-semibold text-red-700">{{ session('error') }}</p>@endif
+        @if($errors->any())<p class="rounded-md bg-red-100 px-4 py-2 text-sm font-semibold text-red-700">{{ $errors->first() }}</p>@endif
 
-    <br><hr>
+        <!-- ============ VIEW: DASHBOARD ============ -->
+        <div id="v-dashboard" class="space-y-5">
+            <section class="card flex items-center justify-between px-6 py-4">
+                <div>
+                    <p class="text-slate-600">Selamat Datang,</p>
+                    <h2 class="text-2xl font-bold text-black">Admin OPD</h2>
+                    <p class="text-sm text-[#2f6bc4]">Sistem Informasi Monitoring dan Evaluasi Keterbukaan Informasi Publik</p>
+                </div>
+                <svg viewBox="0 0 120 90" class="h-24 w-32 shrink-0"><rect x="10" y="25" width="45" height="60" fill="#2f5fa8"/><rect x="50" y="5" width="50" height="80" fill="#3f7bc9"/><path d="M20 35h25M20 47h25M20 59h25M20 71h25M60 15h30M60 27h30M60 39h30M60 51h30M60 63h30M60 75h30" stroke="#fff" stroke-width="5" stroke-dasharray="5 4"/><path d="M0 85h120" stroke="#2f5fa8" stroke-width="3"/></svg>
 
-    <!-- Bagian 4: Leaderboard Top 10 Kepatuhan OPD -->
-    <h3>4. Leaderboard 10 Besar Kepatuhan OPD</h3>
-    <table border="1" cellpadding="6" cellspacing="0" width="100%">
-        <thead>
-            <tr bgcolor="#f2f2f2">
-                <th width="50">Rank</th>
-                <th>Nama OPD</th>
-                <th width="140">Total Skor</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($top10Opds as $rank => $item)
-                <tr @if($item->id === $opd->id) style="background-color: #fffde7; font-weight: bold;" @endif>
-                    <td align="center">#{{ $rank + 1 }}</td>
-                    <td>
-                        {{ $item->nama_opd }}
-                        @if($item->id === $opd->id) (Instansi Anda) @endif
-                    </td>
-                    <td align="center">{{ $item->total_score }}%</td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="3" align="center">Belum ada data peringkat.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+            </section>
 
+            <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <div class="card px-4 py-3 text-center">
+                    <div class="flex items-center justify-center gap-2 text-sm font-semibold"><svg class="ic h-7 w-7 text-[#2f5fa8]"><use href="#i-doc"/></svg>Total Indikator</div>
+                    <p class="text-4xl font-bold text-[#16396f]">{{ $total }}</p>
+                </div>
+                <div class="card px-4 py-3 text-center">
+                    <div class="flex items-center justify-center gap-2 text-sm font-semibold"><svg class="ic h-6 w-6 text-emerald-500"><use href="#i-check"/></svg>Sudah Diinput</div>
+                    <p class="text-4xl font-bold text-[#16396f]">{{ $diinput }} <span class="text-xs font-medium text-emerald-500">({{ round($p($diinput, $total)) }}%)</span></p>
+                </div>
+                <div class="card px-4 py-3 text-center">
+                    <div class="flex items-center justify-center gap-2 text-sm font-semibold"><span class="grid h-6 w-6 place-items-center rounded-full bg-amber-400 text-sm font-bold text-white">!</span>Belum Diinput</div>
+                    <p class="text-4xl font-bold text-[#16396f]">{{ $cN }} <span class="text-xs font-medium text-amber-400">({{ round($p($cN, $total)) }}%)</span></p>
+                </div>
+                <div class="card px-4 py-3 text-center">
+                    <div class="flex items-center justify-center gap-2 text-sm font-semibold"><svg class="ic h-6 w-6 text-emerald-500"><use href="#i-shield"/></svg>Kepatuhan</div>
+                    <p class="text-4xl font-bold text-[#16396f]">{{ $myScore }}%</p>
+                </div>
+            </section>
+
+            <!-- Grafik Kepatuhan -->
+            <section class="card p-5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <h3 class="text-sm font-bold">Grafik Kepatuhan</h3>
+                    <div class="flex flex-wrap gap-x-4 text-[10px]">
+                        <span class="flex items-center gap-1"><i class="h-2 w-2 rounded-full bg-[#1fb11a]"></i>Lengkap</span>
+                        <span class="flex items-center gap-1"><i class="h-2 w-2 rounded-full bg-[#f7c51f]"></i>Belum Lengkap</span>
+                        <span class="flex items-center gap-1"><i class="h-2 w-2 rounded-full bg-[#ee3d34]"></i>Tidak Ada</span>
+                        <span class="flex items-center gap-1"><i class="h-2 w-2 rounded-full bg-slate-300"></i>Tidak Relevan</span>
+                    </div>
+                </div>
+                <div class="mt-2 flex gap-3">
+                    <div class="flex h-[170px] flex-col justify-between text-xs font-bold"><span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div>
+                    <div class="flex flex-1 justify-around overflow-x-auto">
+                        @foreach($catStats as $cs)
+                            <div class="flex flex-col items-center">
+                                <div class="flex h-[170px] items-end gap-1 border-b border-slate-300">
+                                    <i class="w-3.5 rounded-t bg-[#1fb11a]" style="height: {{ $p($cs['l'], $cs['t']) }}%"></i>
+                                    <i class="w-3.5 rounded-t bg-[#f7c51f]" style="height: {{ $p($cs['b'], $cs['t']) }}%"></i>
+                                    <i class="w-3.5 rounded-t bg-[#ee3d34]" style="height: {{ $p($cs['n'], $cs['t']) }}%"></i>
+                                    <i class="w-3.5 rounded-t bg-slate-300" style="height: 0%"></i>
+                                </div>
+                                <span class="mt-1 max-w-[90px] text-center text-[10px] leading-tight">{{ $cs['cat']->name }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+                <div class="card p-5">
+                    <h3 class="mb-3 text-sm font-bold">Ringkasan Per Kategori</h3>
+                    <ul class="space-y-3 text-sm">
+                        @foreach($catStats as $i => $cs)
+                            <li class="flex items-center gap-3">
+                                <i class="h-3.5 w-3.5 rounded-full {{ $cs['p'] >= 50 ? 'bg-[#1fb11a]' : 'bg-[#f7c51f]' }}"></i>
+                                <span class="flex-1">{{ $cs['cat']->name }}</span>
+                                <span>{{ $cs['l'] }} / {{ $cs['t'] }} ({{ number_format($cs['p'], 2, ',', '.') }}%)</span>
+                                <button type="button" data-goto="{{ $cs['cat']->id }}" aria-label="Buka kategori"><svg class="ic h-4 w-4 text-slate-500"><use href="#i-chev"/></svg></button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+                <div class="card p-5">
+                    <h3 class="mb-3 text-sm font-bold">Rekap Status Penilaian</h3>
+                    <div class="flex items-center justify-around gap-4">
+                        <div class="relative h-40 w-40 rounded-full" style="background: conic-gradient(#1fb11a 0 {{ $dA }}%, #f7ec1f {{ $dA }}% {{ $dB }}%, #ee3d34 {{ $dB }}% 100%)">
+                            <div class="absolute inset-[24%] rounded-full bg-white"></div>
+                        </div>
+                        <ul class="space-y-1 text-xs">
+                            <li class="flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-[#1fb11a]"></i>Lengkap</li>
+                            <li class="flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-[#f7ec1f]"></i>Belum Lengkap</li>
+                            <li class="flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-[#ee3d34]"></i>Tidak Ada</li>
+                            <li class="flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-slate-300"></i>Tidak Relevan</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pengumuman -->
+            <section class="card p-5">
+                <h3 class="mb-3 text-sm font-bold">Pengumuman Resmi Dinkominfo</h3>
+                @forelse($announcements as $ann)
+                    <div class="mb-2 border-l-4 border-[#3f7bc9] pl-3 text-sm">
+                        <p class="font-semibold">{{ $ann->title }} <span class="text-xs font-normal text-slate-400">({{ $ann->created_at->format('d M Y') }})</span></p>
+                        <p class="text-slate-600">{{ $ann->content }}</p>
+                    </div>
+                @empty
+                    <p class="text-sm italic text-slate-500">Belum ada pengumuman resmi yang diterbitkan.</p>
+                @endforelse
+            </section>
+
+            <!-- Leaderboard -->
+            <section class="card p-5">
+                <h3 class="mb-3 text-sm font-bold">Leaderboard 10 Besar Kepatuhan OPD</h3>
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-200"><tr><th class="th w-16">Rank</th><th class="th">Nama OPD</th><th class="th w-32">Total Skor</th></tr></thead>
+                    <tbody>
+                        @forelse($top10Opds as $rank => $item)
+                            <tr class="border-t border-slate-200 {{ $item->id === $opd->id ? 'bg-yellow-50 font-bold' : '' }}">
+                                <td class="px-3 py-2">#{{ $rank + 1 }}</td>
+                                <td class="px-3 py-2">{{ $item->nama_opd }} @if($item->id === $opd->id)<span class="text-xs text-[#2f6bc4]">(Instansi Anda)</span>@endif</td>
+                                <td class="px-3 py-2">{{ $item->total_score }}%</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="3" class="px-3 py-5 text-center text-slate-500">Belum ada data peringkat.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </section>
+        </div>
+
+        <!-- ============ VIEW: PENILAIAN ============ -->
+        <div id="v-penilaian" class="hidden space-y-5">
+            
+
+            <div class="grid gap-5 lg:grid-cols-[1fr_200px]">
+<section class="card px-6 py-4 lg:col-start-1">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <span class="grid h-14 w-14 place-items-center rounded-full bg-amber-400 text-[10px] font-bold text-[#16396f]">LOGO</span>
+                        <div class="text-[11px] leading-snug text-slate-600">
+                            <p class="text-sm font-bold text-slate-900">{{ $opd->nama_opd }}</p>
+                            <p>Kode OPD: {{ $opd->kode_opd }}</p>
+                            @if(!empty($opd->website))<p class="text-[#1a4fa0] underline">{{ $opd->website }}</p>@endif
+                            <p class="flex flex-wrap items-center gap-x-3">@if(!empty($opd->telepon))<span class="flex items-center gap-1"><svg class="ic h-3 w-3" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>{{ $opd->telepon }}</span>@endif @if(!empty($opd->email))<span class="flex items-center gap-1"><svg class="ic h-3 w-3" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>{{ $opd->email }}</span>@endif</p>
+                        </div>
+                    </div>
+                    <div class="flex divide-x divide-slate-200 overflow-hidden rounded-md border border-slate-200 bg-white text-center"><div class="w-24 px-3 py-1.5"><p class="text-[9px] font-bold">Total Indikator</p><p class="text-2xl font-semibold text-[#16396f]">{{ $total }}</p></div><div class="w-24 px-3 py-1.5"><p class="text-[9px] font-bold">Lengkap</p><p class="text-2xl font-semibold text-[#16396f]">{{ $cL }}</p></div><div class="w-24 px-3 py-1.5"><p class="text-[9px] font-bold">Belum Lengkap</p><p class="text-2xl font-semibold text-[#16396f]">{{ $cB }}</p></div><div class="w-24 px-3 py-1.5"><p class="text-[9px] font-bold">Tidak Ada</p><p class="text-2xl font-semibold text-[#16396f]">{{ $cN }}</p></div></div>
+                </div>
+                <div class="mt-4 flex items-center gap-4 text-[11px]">
+                    <b>Progres Penilaian:</b>
+                    <div class="h-3 flex-1 rounded-full bg-slate-200"><div class="h-3 rounded-full bg-gradient-to-r from-emerald-700 to-emerald-400" style="width: {{ $progressPercent }}%"></div></div>
+                    <span class="text-slate-500">{{ $diinput }}/{{ $total }} Indikator</span>
+                    <b class="text-xl text-emerald-500">{{ $progressPercent }}%</b>
+                </div>
+            </section>
+                <section class="lg:col-start-1">
+                    <div class="flex flex-wrap">
+                        @foreach($tabs as $i => $cs)
+                            <button type="button" data-tab="{{ $cs['cat']->id }}" class="tab-btn border border-slate-300 px-4 py-1.5 text-[11px] font-semibold {{ $i === 0 ? 'bg-[#e3ecf8] text-[#16396f]' : 'bg-white' }}">{{ $cs['cat']->name }}</button>
+                        @endforeach
+                    </div>
+                    <div class="card rounded-tl-none p-5">
+                        @forelse($tabs as $i => $cs)
+                            @php $cat = $cs['cat']; @endphp
+                            <div data-panel="{{ $cat->id }}" class="tab-panel {{ $i === 0 ? '' : 'hidden' }}">
+                                <p class="font-semibold">{{ chr(65 + $i) }}. {{ $cat->name }}</p>
+                                @if(!empty($cat->deadline))
+                                <p class="mb-3 text-xs text-slate-500">Bobot {{ $cat->weight }}% · Tenggat {{ \Carbon\Carbon::parse($cat->deadline)->format('d M Y, H:i') }} WIB · {{ $cat->description }}</p>
+                                @endif
+                                @if(strcasecmp(trim($cat->name), 'Berita') === 0)
+                                    {{-- Kategori Berita: Jenis Berita menggantikan Status Penilaian; logic publikasi (+5 poin) tetap --}}
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full min-w-[640px] text-sm">
+                                            <thead class="bg-slate-200"><tr><th class="th w-10">No.</th><th class="th">Judul Postingan</th><th class="th">Link Bukti</th><th class="th w-44">Jenis Berita</th><th class="th w-32">Poin</th></tr></thead>
+                                            <tbody>
+                                                @foreach($posts as $idx => $post)
+                                                    <tr class="border-t border-slate-200 align-top">
+                                                        <td class="px-3 py-2.5">{{ $idx + 1 }}</td>
+                                                        <td class="px-3 py-2.5">{{ $post->title }}</td>
+                                                        <td class="px-3 py-2.5">
+                                                            <div class="flex items-center gap-2">
+                                                                <input type="url" value="{{ $post->url }}" readonly class="w-full min-w-[150px] rounded bg-[#dbe7f7] px-2 py-1 text-xs text-[#1a4fa0] underline">
+                                                                <a href="{{ $post->url }}" target="_blank" aria-label="Buka tautan" class="text-slate-600"><svg class="ic h-4 w-4"><use href="#i-ext"/></svg></a>
+                                                            </div>
+                                                        </td>
+                                                        <td class="px-3 py-2.5"><span class="pill bg-[#dbe7f7] text-[#16396f]">{{ $post->platform === 'instagram' ? 'Sosmed (Instagram)' : 'Website' }}</span></td>
+                                                        <td class="px-3 py-2.5">
+                                                            <div class="flex items-center gap-2">
+                                                                <b class="text-emerald-600">+{{ $post->points }}</b>
+                                                                <form action="{{ route('opd.posts.destroy', $post->id) }}" method="POST" onsubmit="return confirm('Hapus tautan ini?')">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:underline">Hapus</button>
+                                                                </form>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                                <tr class="border-t border-slate-200 bg-slate-50 align-top">
+                                                    <td class="px-3 py-2.5">{{ $posts->count() + 1 }}</td>
+                                                    <td class="px-3 py-2.5"><input form="f-post" type="text" name="title" id="title" placeholder="Judul postingan" class="w-full min-w-[140px] rounded bg-[#dbe7f7] px-2 py-1 text-xs" required></td>
+                                                    <td class="px-3 py-2.5"><input form="f-post" type="url" name="url" id="url" placeholder="https://..." class="w-full min-w-[150px] rounded bg-[#dbe7f7] px-2 py-1 text-xs" required></td>
+                                                    <td class="px-3 py-2.5">
+                                                        <select form="f-post" name="platform" id="platform" class="w-full rounded bg-[#dbe7f7] px-2 py-1 text-xs" required>
+                                                            <option value="instagram">Sosmed (Instagram)</option>
+                                                            <option value="website">Website</option>
+                                                        </select>
+                                                    </td>
+                                                    <td class="px-3 py-2.5">
+                                                        <form id="f-post" action="{{ route('opd.posts.store') }}" method="POST" class="hidden">@csrf</form>
+                                                        <button type="submit" form="f-post" class="rounded bg-[#16396f] px-3 py-1 text-xs font-semibold text-white">Kirim (+5)</button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <p class="mt-2 text-xs text-slate-500">{{ $posts->count() }} tautan · {{ $publicationPoints }} poin</p>
+                                @else
+                                <div class="overflow-x-auto">
+                                    <table class="w-full min-w-[640px] text-sm">
+                                        <thead class="bg-slate-200"><tr><th class="th w-10">No.</th><th class="th">Indikator</th><th class="th">Link Bukti</th><th class="th w-36">Status Penilaian</th><th class="th">Catatan</th></tr></thead>
+                                        <tbody>
+                                            @forelse($cat->indicators as $idx => $ind)
+                                                @php $sub = $ind->submissions->first(); $lock = $sub && $sub->status === 'approved'; @endphp
+                                                <tr class="border-t border-slate-200 align-top">
+                                                    <td class="px-3 py-2.5">{{ $idx + 1 }}</td>
+                                                    <td class="px-3 py-2.5">{{ $ind->name }}<span class="block text-[11px] text-slate-400">{{ $ind->description ?? '-' }} · Bobot {{ $ind->weight }}%</span></td>
+                                                    <td class="px-3 py-2.5">
+                                                        @unless($lock)
+                                                            <form id="f{{ $ind->id }}" action="{{ route('opd.submission.store', $ind->id) }}" method="POST" class="hidden">@csrf</form>
+                                                        @endunless
+                                                        <div class="flex items-center gap-2">
+                                                            <input type="url" name="link_url" @unless($lock) form="f{{ $ind->id }}" @else readonly @endunless value="{{ $sub->link_url ?? '' }}" placeholder="https://drive.google.com/..." class="w-full min-w-[150px] rounded bg-[#dbe7f7] px-2 py-1 text-xs text-[#1a4fa0] underline placeholder:no-underline" required>
+                                                            <a href="{{ $sub->link_url ?? '#' }}" target="_blank" aria-label="Buka tautan" class="text-slate-600"><svg class="ic h-4 w-4"><use href="#i-ext"/></svg></a>
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-3 py-2.5">
+                                                        @if(!$sub)
+                                                            <span class="pill bg-red-100 text-red-600">Tidak Ada</span>
+                                                        @elseif($sub->status === 'approved')
+                                                            <span class="pill bg-[#dbe7f7] text-[#16396f]">Lengkap</span>
+                                                        @elseif($sub->status === 'rejected')
+                                                            <span class="pill bg-red-100 text-red-600">Ditolak</span>
+                                                            <span class="mt-1 block text-[11px] text-slate-500">Alasan: {{ $sub->rejection_reason }}</span>
+                                                        @else
+                                                            <span class="pill bg-amber-100 text-amber-700">Belum Lengkap</span>
+                                                        @endif
+                                                    </td>
+                                                    <td class="px-3 py-2.5">
+                                                        <div class="flex items-center gap-2">
+                                                            <input type="text" name="notes_opd" @unless($lock) form="f{{ $ind->id }}" @else readonly @endunless value="{{ $sub->notes_opd ?? '' }}" placeholder="Catatan opsional..." class="w-full min-w-[110px] rounded bg-[#dbe7f7] px-2 py-1 text-xs">
+                                                            @unless($lock)
+                                                                <button type="submit" form="f{{ $ind->id }}" class="rounded bg-[#16396f] px-3 py-1 text-xs font-semibold text-white">{{ $sub ? 'Update' : 'Kirim' }}</button>
+                                                            @endunless
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            @empty
+                                                <tr><td colspan="5" class="px-3 py-6 text-center italic text-slate-500">Belum ada indikator untuk kategori ini.</td></tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+@endif
+                            </div>
+                        @empty
+                            <p class="italic text-slate-500">Belum ada tugas/kategori yang aktif dari Master Admin.</p>
+                        @endforelse
+                        <div class="mt-4">
+                            <button type="button" id="reset" class="flex items-center gap-2 rounded-md px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100"><svg class="ic h-4 w-4"><use href="#i-reset"/></svg>Reset</button>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="space-y-3 lg:col-start-2 lg:row-start-2">
+                    <div class="card p-4 text-xs">
+                        <h4 class="mb-2 text-sm font-bold">Ringkasan Penilaian</h4>
+                        <p class="flex justify-between py-1"><span>Total Indikator</span><b>{{ $total }}</b></p>
+                        <p class="flex justify-between py-1"><span>Lengkap</span><b>{{ $cL }}</b></p>
+                        <p class="flex justify-between py-1"><span>Belum Lengkap</span><b>{{ $cB }}</b></p>
+                        <hr class="my-2">
+                        <p class="font-bold">Nilai Kepatuhan</p>
+                        <p class="text-right text-[11px] font-bold text-emerald-500">{{ $myScore }}%</p>
+                    </div>
+                    <div class="rounded-md bg-[#f3e6b0] p-3 text-[11px]">
+                        <p class="font-bold">Tips Penilaian</p>
+                        <p>Pastikan untuk mengecek link bukti pada setiap indikator sebelum mengirimkan penilaian.</p>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const $ = s => document.querySelectorAll(s);
+    const titles = { dashboard: 'Dashboard', penilaian: 'Form Penilaian OPD' };
+    function view(v) {
+        $('#v-dashboard')[0].classList.toggle('hidden', v !== 'dashboard');
+        $('#v-penilaian')[0].classList.toggle('hidden', v !== 'penilaian');
+        $('#ttl')[0].textContent = titles[v];
+        $('#sub')[0].classList.toggle('hidden', v !== 'penilaian');
+        $('[data-view]').forEach(b => b.classList.toggle('bg-[#3f7bc9]', b.dataset.view === v));
+        window.scrollTo(0, 0);
+    }
+    function tab(id) {
+        $('.tab-btn').forEach(b => { const on = b.dataset.tab == id; b.classList.toggle('bg-[#e3ecf8]', on); b.classList.toggle('text-[#16396f]', on); b.classList.toggle('bg-white', !on); });
+        $('.tab-panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel != id));
+    }
+    $('[data-view]').forEach(b => b.onclick = () => view(b.dataset.view));
+    $('.tab-btn').forEach(b => b.onclick = () => tab(b.dataset.tab));
+    $('[data-goto]').forEach(b => b.onclick = () => { view('penilaian'); tab(b.dataset.goto); });
+    $('#reset')[0].onclick = () => $('.tab-panel:not(.hidden) input[form]').forEach(i => i.value = i.defaultValue);
+    const np = $('#pengumuman-notifikasi')[0];
+    $('#bell')[0].onclick = e => { e.stopPropagation(); np.classList.toggle('hidden'); };
+    document.onclick = e => { if (!np.contains(e.target)) np.classList.add('hidden'); };
+    view(location.hash === '#penilaian' ? 'penilaian' : 'dashboard');
+</script>
 </body>
 </html>
