@@ -151,7 +151,7 @@
       <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         <!-- Brand Logo -->
         <a href="#home" class="flex items-center gap-3">
-          <img src="{{ asset('logobms.png') }}" alt="Logo Banyumas" class="h-9 -scale-x-100" />
+          <img src="{{ asset('images/logo-pemda.png') }}" alt="Logo Pemda"class="h-9 -scale-x-100" />
           <span class="font-black text-xl tracking-tight text-slate-900">SIMONEVKOM</span>
         </a>
         <!-- Nav Links -->
@@ -482,7 +482,7 @@
       <div class="md:col-span-5 space-y-4">
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">
-            <img src="{{ asset('logobms.png') }}" alt="" class="h-[50px] -scale-x-100" /><span class="font-logo text-4xl"></span>
+            <img src="{{ asset('images/logo-pemda.png') }}" alt="Logo Pemda" class="h-[50px] -scale-x-100" /><span class="font-logo text-4xl"></span>
           </div>
           <span class="font-black text-lg tracking-tight">SIMONEVKOM</span>
         </div>
