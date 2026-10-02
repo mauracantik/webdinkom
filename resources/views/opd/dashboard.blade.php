@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard OPD - SIMONEVKOM</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,10 +15,11 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
 .th{@apply px-3 py-2 text-left text-xs font-bold}
 .nav{@apply flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-left text-sm font-semibold}
 }
+html{overflow-x:hidden}
 </style>
 
 </head>
-<body class="min-h-screen bg-white text-slate-800">
+<body class="min-h-screen overflow-x-hidden bg-white text-slate-800">
 <svg width="0" height="0" class="absolute"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
 <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 12h6M9 16h6"/></symbol>
@@ -33,6 +34,8 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
 <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H7M7 1L4 4l3 3"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </defs></svg>
 
 @php
@@ -57,11 +60,15 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
     $dA = $p($cL, $total); $dB = $dA + $p($cB, $total);
 @endphp
 
-<!-- Sidebar -->
-<aside class="fixed inset-y-0 left-0 z-20 hidden w-56 bg-[#16396f] text-white md:block">
+<!-- Overlay sidebar (khusus mobile) -->
+<div id="ov" class="fixed inset-0 z-30 hidden bg-black/40 md:hidden"></div>
+
+<!-- Sidebar: off-canvas di mobile, tetap tampil di desktop -->
+<aside id="sb" class="fixed inset-y-0 left-0 z-40 w-56 -translate-x-full bg-[#16396f] text-white transition-transform duration-200 md:translate-x-0">
     <div class="flex items-center gap-3 border-b border-white/30 px-5 py-5">
-        <span class="grid h-9 w-9 place-items-center rounded-full bg-amber-400 text-[10px] font-bold text-[#16396f]">LOGO</span>
-        <b class="text-lg tracking-wide">SIMONEVKOM</b>
+        <img src="{{ asset('images/logo-pemda.png') }}" alt="Logo" class="h-9 w-9 shrink-0 rounded-full bg-white object-contain">
+        <b class="flex-1 text-lg tracking-wide">SIMONEVKOM</b>
+        <button id="sb-close" type="button" class="md:hidden" aria-label="Tutup menu"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <nav class="space-y-1 p-3">
         <button type="button" data-view="dashboard" class="nav"><svg class="ic"><use href="#i-home"/></svg>Dashboard</button>
@@ -73,24 +80,27 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
     </nav>
 </aside>
 
-<div class="md:pl-56">
+<div class="min-w-0 md:pl-56">
     <!-- Topbar -->
-    <header class="relative flex items-start justify-between px-6 pt-5">
-        <div>
-            <h1 id="ttl" class="text-xl font-bold text-[#1a3f7a]">Dashboard</h1>
-            <p id="sub" class="hidden text-sm text-[#1a3f7a]">Lengkapi penilaian berdasarkan indikator yang tersedia</p>
+    <header class="relative flex items-start justify-between gap-3 px-4 pt-5 sm:px-6">
+        <div class="flex min-w-0 items-start gap-3">
+            <button id="burger" type="button" class="mt-0.5 text-[#1a3f7a] md:hidden" aria-label="Buka menu"><svg class="ic h-6 w-6"><use href="#i-menu"/></svg></button>
+            <div class="min-w-0">
+                <h1 id="ttl" class="text-xl font-bold text-[#1a3f7a]">Dashboard</h1>
+                <p id="sub" class="hidden text-xs text-[#1a3f7a] sm:text-sm">Lengkapi penilaian berdasarkan indikator yang tersedia</p>
+            </div>
         </div>
-        <div class="flex items-center gap-5 text-[#1a3f7a]">
+        <div class="flex shrink-0 items-center gap-3 text-[#1a3f7a] sm:gap-5">
             <button id="bell" type="button" class="relative" aria-label="Notifikasi">
                 <svg class="ic h-6 w-6 fill-current"><use href="#i-bell"/></svg>
                 @if($notifications->count() > 0)<span class="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-red-500"></span>@endif
             </button>
-            <b class="text-lg">Admin</b>
-            <svg class="ic h-9 w-9"><use href="#i-user"/></svg>
+            <b class="hidden text-lg sm:inline">Admin</b>
+            <svg class="ic h-8 w-8 sm:h-9 sm:w-9"><use href="#i-user"/></svg>
         </div>
 
         <!-- Popup Notifikasi -->
-        <div id="pengumuman-notifikasi" class="absolute right-16 top-14 z-30 hidden w-[min(92vw,560px)] rounded-md border border-slate-300 bg-white shadow-lg">
+        <div id="pengumuman-notifikasi" class="absolute right-2 top-14 z-30 hidden w-[min(92vw,560px)] rounded-md border border-slate-300 bg-white shadow-lg sm:right-16">
             <h3 class="border-b border-slate-400 px-6 py-3 font-bold text-slate-900">Notifikasi</h3>
             <div class="max-h-[70vh] space-y-3 overflow-y-auto p-4">
                 @forelse($notifications as $notif)
@@ -98,9 +108,9 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
                         <div class="flex items-center gap-2 font-bold">
                             <svg class="ic fill-amber-300 stroke-amber-600"><use href="#i-warn"/></svg>
                             <svg class="ic h-4 w-4 text-red-500"><use href="#i-clock"/></svg>
-                            {{ $notif->title ?? $notif->message }}
+                            <span class="min-w-0 break-words">{{ $notif->title ?? $notif->message }}</span>
                         </div>
-                        @if($notif->title && $notif->message)<p class="mt-1 pl-7">{{ $notif->message }}</p>@endif
+                        @if($notif->title && $notif->message)<p class="mt-1 break-words pl-7">{{ $notif->message }}</p>@endif
                         <div class="mt-1 flex items-center justify-between pl-7 text-xs text-slate-500">
                             <span>{{ $notif->created_at->diffForHumans() }}</span>
                             <form action="{{ route('opd.notifications.read', $notif->id) }}" method="POST">
@@ -117,65 +127,64 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
         </div>
     </header>
 
-    <main class="space-y-5 px-6 pb-12 pt-4">
+    <main class="space-y-5 px-4 pb-12 pt-4 sm:px-6">
         @if(session('success'))<p class="rounded-md bg-green-100 px-4 py-2 text-sm font-semibold text-green-700">{{ session('success') }}</p>@endif
         @if(session('error'))<p class="rounded-md bg-red-100 px-4 py-2 text-sm font-semibold text-red-700">{{ session('error') }}</p>@endif
         @if($errors->any())<p class="rounded-md bg-red-100 px-4 py-2 text-sm font-semibold text-red-700">{{ $errors->first() }}</p>@endif
 
         <!-- ============ VIEW: DASHBOARD ============ -->
         <div id="v-dashboard" class="space-y-5">
-            <section class="card flex items-center justify-between px-6 py-4">
-                <div>
+            <section class="card flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
+                <div class="min-w-0">
                     <p class="text-slate-600">Selamat Datang,</p>
-                    <h2 class="text-2xl font-bold text-black">Admin OPD</h2>
-                    <p class="text-sm text-[#2f6bc4]">Sistem Informasi Monitoring dan Evaluasi Keterbukaan Informasi Publik</p>
+                    <h2 class="text-xl font-bold text-black sm:text-2xl">Admin OPD</h2>
+                    <p class="text-xs text-[#2f6bc4] sm:text-sm">Sistem Informasi Monitoring dan Evaluasi Keterbukaan Informasi Publik</p>
                 </div>
-                <svg viewBox="0 0 120 90" class="h-24 w-32 shrink-0"><rect x="10" y="25" width="45" height="60" fill="#2f5fa8"/><rect x="50" y="5" width="50" height="80" fill="#3f7bc9"/><path d="M20 35h25M20 47h25M20 59h25M20 71h25M60 15h30M60 27h30M60 39h30M60 51h30M60 63h30M60 75h30" stroke="#fff" stroke-width="5" stroke-dasharray="5 4"/><path d="M0 85h120" stroke="#2f5fa8" stroke-width="3"/></svg>
-
+                <svg viewBox="0 0 120 90" class="h-16 w-20 shrink-0 sm:h-24 sm:w-32"><rect x="10" y="25" width="45" height="60" fill="#2f5fa8"/><rect x="50" y="5" width="50" height="80" fill="#3f7bc9"/><path d="M20 35h25M20 47h25M20 59h25M20 71h25M60 15h30M60 27h30M60 39h30M60 51h30M60 63h30M60 75h30" stroke="#fff" stroke-width="5" stroke-dasharray="5 4"/><path d="M0 85h120" stroke="#2f5fa8" stroke-width="3"/></svg>
             </section>
 
-            <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <div class="card px-4 py-3 text-center">
-                    <div class="flex items-center justify-center gap-2 text-sm font-semibold"><svg class="ic h-7 w-7 text-[#2f5fa8]"><use href="#i-doc"/></svg>Total Indikator</div>
-                    <p class="text-4xl font-bold text-[#16396f]">{{ $total }}</p>
+            <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                <div class="card px-3 py-3 text-center sm:px-4">
+                    <div class="flex items-center justify-center gap-2 text-xs font-semibold sm:text-sm"><svg class="ic h-6 w-6 text-[#2f5fa8] sm:h-7 sm:w-7"><use href="#i-doc"/></svg>Total Indikator</div>
+                    <p class="text-3xl font-bold text-[#16396f] sm:text-4xl">{{ $total }}</p>
                 </div>
-                <div class="card px-4 py-3 text-center">
-                    <div class="flex items-center justify-center gap-2 text-sm font-semibold"><svg class="ic h-6 w-6 text-emerald-500"><use href="#i-check"/></svg>Sudah Diinput</div>
-                    <p class="text-4xl font-bold text-[#16396f]">{{ $diinput }} <span class="text-xs font-medium text-emerald-500">({{ round($p($diinput, $total)) }}%)</span></p>
+                <div class="card px-3 py-3 text-center sm:px-4">
+                    <div class="flex items-center justify-center gap-2 text-xs font-semibold sm:text-sm"><svg class="ic h-6 w-6 text-emerald-500"><use href="#i-check"/></svg>Sudah Diinput</div>
+                    <p class="text-3xl font-bold text-[#16396f] sm:text-4xl">{{ $diinput }} <span class="text-xs font-medium text-emerald-500">({{ round($p($diinput, $total)) }}%)</span></p>
                 </div>
-                <div class="card px-4 py-3 text-center">
-                    <div class="flex items-center justify-center gap-2 text-sm font-semibold"><span class="grid h-6 w-6 place-items-center rounded-full bg-amber-400 text-sm font-bold text-white">!</span>Belum Diinput</div>
-                    <p class="text-4xl font-bold text-[#16396f]">{{ $cN }} <span class="text-xs font-medium text-amber-400">({{ round($p($cN, $total)) }}%)</span></p>
+                <div class="card px-3 py-3 text-center sm:px-4">
+                    <div class="flex items-center justify-center gap-2 text-xs font-semibold sm:text-sm"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-400 text-sm font-bold text-white">!</span>Belum Diinput</div>
+                    <p class="text-3xl font-bold text-[#16396f] sm:text-4xl">{{ $cN }} <span class="text-xs font-medium text-amber-400">({{ round($p($cN, $total)) }}%)</span></p>
                 </div>
-                <div class="card px-4 py-3 text-center">
-                    <div class="flex items-center justify-center gap-2 text-sm font-semibold"><svg class="ic h-6 w-6 text-emerald-500"><use href="#i-shield"/></svg>Kepatuhan</div>
-                    <p class="text-4xl font-bold text-[#16396f]">{{ $myScore }}%</p>
+                <div class="card px-3 py-3 text-center sm:px-4">
+                    <div class="flex items-center justify-center gap-2 text-xs font-semibold sm:text-sm"><svg class="ic h-6 w-6 text-emerald-500"><use href="#i-shield"/></svg>Kepatuhan</div>
+                    <p class="text-3xl font-bold text-[#16396f] sm:text-4xl">{{ $myScore }}%</p>
                 </div>
             </section>
 
             <!-- Grafik Kepatuhan -->
-            <section class="card p-5">
+            <section class="card min-w-0 p-4 sm:p-5">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <h3 class="text-sm font-bold">Grafik Kepatuhan</h3>
-                    <div class="flex flex-wrap gap-x-4 text-[10px]">
+                    <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px]">
                         <span class="flex items-center gap-1"><i class="h-2 w-2 rounded-full bg-[#1fb11a]"></i>Lengkap</span>
                         <span class="flex items-center gap-1"><i class="h-2 w-2 rounded-full bg-[#f7c51f]"></i>Belum Lengkap</span>
                         <span class="flex items-center gap-1"><i class="h-2 w-2 rounded-full bg-[#ee3d34]"></i>Tidak Ada</span>
                         <span class="flex items-center gap-1"><i class="h-2 w-2 rounded-full bg-slate-300"></i>Tidak Relevan</span>
                     </div>
                 </div>
-                <div class="mt-2 flex gap-3">
-                    <div class="flex h-[170px] flex-col justify-between text-xs font-bold"><span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div>
-                    <div class="flex flex-1 justify-around overflow-x-auto">
+                <div class="mt-2 flex gap-2 sm:gap-3">
+                    <div class="flex h-[170px] flex-col justify-between text-[10px] font-bold sm:text-xs"><span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div>
+                    <div class="flex min-w-0 flex-1 justify-around gap-1">
                         @foreach($catStats as $cs)
-                            <div class="flex flex-col items-center">
-                                <div class="flex h-[170px] items-end gap-1 border-b border-slate-300">
-                                    <i class="w-3.5 rounded-t bg-[#1fb11a]" style="height: {{ $p($cs['l'], $cs['t']) }}%"></i>
-                                    <i class="w-3.5 rounded-t bg-[#f7c51f]" style="height: {{ $p($cs['b'], $cs['t']) }}%"></i>
-                                    <i class="w-3.5 rounded-t bg-[#ee3d34]" style="height: {{ $p($cs['n'], $cs['t']) }}%"></i>
-                                    <i class="w-3.5 rounded-t bg-slate-300" style="height: 0%"></i>
+                            <div class="flex min-w-0 flex-1 flex-col items-center">
+                                <div class="flex h-[170px] items-end gap-0.5 border-b border-slate-300 sm:gap-1">
+                                    <i class="w-2 rounded-t bg-[#1fb11a] sm:w-3.5" style="height: {{ $p($cs['l'], $cs['t']) }}%"></i>
+                                    <i class="w-2 rounded-t bg-[#f7c51f] sm:w-3.5" style="height: {{ $p($cs['b'], $cs['t']) }}%"></i>
+                                    <i class="w-2 rounded-t bg-[#ee3d34] sm:w-3.5" style="height: {{ $p($cs['n'], $cs['t']) }}%"></i>
+                                    <i class="w-2 rounded-t bg-slate-300 sm:w-3.5" style="height: 0%"></i>
                                 </div>
-                                <span class="mt-1 max-w-[90px] text-center text-[10px] leading-tight">{{ $cs['cat']->name }}</span>
+                                <span class="mt-1 w-full break-words text-center text-[9px] leading-tight sm:max-w-[90px] sm:text-[10px]">{{ $cs['cat']->name }}</span>
                             </div>
                         @endforeach
                     </div>
@@ -183,22 +192,22 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
             </section>
 
             <section class="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-                <div class="card p-5">
+                <div class="card min-w-0 p-4 sm:p-5">
                     <h3 class="mb-3 text-sm font-bold">Ringkasan Per Kategori</h3>
                     <ul class="space-y-3 text-sm">
                         @foreach($catStats as $i => $cs)
                             <li class="flex items-center gap-3">
-                                <i class="h-3.5 w-3.5 rounded-full {{ $cs['p'] >= 50 ? 'bg-[#1fb11a]' : 'bg-[#f7c51f]' }}"></i>
-                                <span class="flex-1">{{ $cs['cat']->name }}</span>
-                                <span>{{ $cs['l'] }} / {{ $cs['t'] }} ({{ number_format($cs['p'], 2, ',', '.') }}%)</span>
+                                <i class="h-3.5 w-3.5 shrink-0 rounded-full {{ $cs['p'] >= 50 ? 'bg-[#1fb11a]' : 'bg-[#f7c51f]' }}"></i>
+                                <span class="min-w-0 flex-1">{{ $cs['cat']->name }}</span>
+                                <span class="shrink-0 text-xs sm:text-sm">{{ $cs['l'] }} / {{ $cs['t'] }} ({{ number_format($cs['p'], 2, ',', '.') }}%)</span>
                                 <button type="button" data-goto="{{ $cs['cat']->id }}" aria-label="Buka kategori"><svg class="ic h-4 w-4 text-slate-500"><use href="#i-chev"/></svg></button>
                             </li>
                         @endforeach
                     </ul>
                 </div>
-                <div class="card p-5">
+                <div class="card min-w-0 p-4 sm:p-5">
                     <h3 class="mb-3 text-sm font-bold">Rekap Status Penilaian</h3>
-                    <div class="flex items-center justify-around gap-4">
+                    <div class="flex flex-wrap items-center justify-around gap-4">
                         <div class="relative h-40 w-40 rounded-full" style="background: conic-gradient(#1fb11a 0 {{ $dA }}%, #f7ec1f {{ $dA }}% {{ $dB }}%, #ee3d34 {{ $dB }}% 100%)">
                             <div class="absolute inset-[24%] rounded-full bg-white"></div>
                         </div>
@@ -213,12 +222,12 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
             </section>
 
             <!-- Pengumuman -->
-            <section class="card p-5">
+            <section class="card min-w-0 p-4 sm:p-5">
                 <h3 class="mb-3 text-sm font-bold">Pengumuman Resmi Dinkominfo</h3>
                 @forelse($announcements as $ann)
                     <div class="mb-2 border-l-4 border-[#3f7bc9] pl-3 text-sm">
                         <p class="font-semibold">{{ $ann->title }} <span class="text-xs font-normal text-slate-400">({{ $ann->created_at->format('d M Y') }})</span></p>
-                        <p class="text-slate-600">{{ $ann->content }}</p>
+                        <p class="break-words text-slate-600">{{ $ann->content }}</p>
                     </div>
                 @empty
                     <p class="text-sm italic text-slate-500">Belum ada pengumuman resmi yang diterbitkan.</p>
@@ -226,15 +235,15 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
             </section>
 
             <!-- Leaderboard -->
-            <section class="card p-5">
+            <section class="card min-w-0 p-4 sm:p-5">
                 <h3 class="mb-3 text-sm font-bold">Leaderboard 10 Besar Kepatuhan OPD</h3>
-                <table class="w-full text-sm">
-                    <thead class="bg-slate-200"><tr><th class="th w-16">Rank</th><th class="th">Nama OPD</th><th class="th w-32">Total Skor</th></tr></thead>
+                <table class="w-full table-fixed text-sm">
+                    <thead class="bg-slate-200"><tr><th class="th w-14 sm:w-16">Rank</th><th class="th">Nama OPD</th><th class="th w-20 sm:w-32">Total Skor</th></tr></thead>
                     <tbody>
                         @forelse($top10Opds as $rank => $item)
                             <tr class="border-t border-slate-200 {{ $item->id === $opd->id ? 'bg-yellow-50 font-bold' : '' }}">
                                 <td class="px-3 py-2">#{{ $rank + 1 }}</td>
-                                <td class="px-3 py-2">{{ $item->nama_opd }} @if($item->id === $opd->id)<span class="text-xs text-[#2f6bc4]">(Instansi Anda)</span>@endif</td>
+                                <td class="break-words px-3 py-2">{{ $item->nama_opd }} @if($item->id === $opd->id)<span class="text-xs text-[#2f6bc4]">(Instansi Anda)</span>@endif</td>
                                 <td class="px-3 py-2">{{ $item->total_score }}%</td>
                             </tr>
                         @empty
@@ -247,36 +256,40 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
 
         <!-- ============ VIEW: PENILAIAN ============ -->
         <div id="v-penilaian" class="hidden space-y-5">
-            
-
-            <div class="grid gap-5 lg:grid-cols-[1fr_200px]">
-<section class="card px-6 py-4 lg:col-start-1">
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-4">
-                        <span class="grid h-14 w-14 place-items-center rounded-full bg-amber-400 text-[10px] font-bold text-[#16396f]">LOGO</span>
-                        <div class="text-[11px] leading-snug text-slate-600">
-                            <p class="text-sm font-bold text-slate-900">{{ $opd->nama_opd }}</p>
-                            <p>Kode OPD: {{ $opd->kode_opd }}</p>
-                            @if(!empty($opd->website))<p class="text-[#1a4fa0] underline">{{ $opd->website }}</p>@endif
-                            <p class="flex flex-wrap items-center gap-x-3">@if(!empty($opd->telepon))<span class="flex items-center gap-1"><svg class="ic h-3 w-3" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>{{ $opd->telepon }}</span>@endif @if(!empty($opd->email))<span class="flex items-center gap-1"><svg class="ic h-3 w-3" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>{{ $opd->email }}</span>@endif</p>
+            <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_200px]">
+                <section class="card min-w-0 px-4 py-4 sm:px-6 lg:col-start-1">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex min-w-0 items-center gap-4">
+                            <img src="{{ asset('images/logo-pemda.png') }}" alt="Logo" class="h-14 w-14 shrink-0 rounded-full object-contain">
+                            <div class="min-w-0 text-[11px] leading-snug text-slate-600">
+                                <p class="text-sm font-bold text-slate-900">{{ $opd->nama_opd }}</p>
+                                <p>Kode OPD: {{ $opd->kode_opd }}</p>
+                                @if(!empty($opd->website))<p class="break-all text-[#1a4fa0] underline">{{ $opd->website }}</p>@endif
+                                <p class="flex flex-wrap items-center gap-x-3">@if(!empty($opd->telepon))<span class="flex items-center gap-1"><svg class="ic h-3 w-3" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>{{ $opd->telepon }}</span>@endif @if(!empty($opd->email))<span class="flex items-center gap-1 break-all"><svg class="ic h-3 w-3" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>{{ $opd->email }}</span>@endif</p>
+                            </div>
+                        </div>
+                        <div class="grid w-full grid-cols-4 divide-x divide-slate-200 overflow-hidden rounded-md border border-slate-200 bg-white text-center sm:flex sm:w-auto">
+                            <div class="px-1 py-1.5 sm:w-24 sm:px-3"><p class="text-[8px] font-bold sm:text-[9px]">Total Indikator</p><p class="text-xl font-semibold text-[#16396f] sm:text-2xl">{{ $total }}</p></div>
+                            <div class="px-1 py-1.5 sm:w-24 sm:px-3"><p class="text-[8px] font-bold sm:text-[9px]">Lengkap</p><p class="text-xl font-semibold text-[#16396f] sm:text-2xl">{{ $cL }}</p></div>
+                            <div class="px-1 py-1.5 sm:w-24 sm:px-3"><p class="text-[8px] font-bold sm:text-[9px]">Belum Lengkap</p><p class="text-xl font-semibold text-[#16396f] sm:text-2xl">{{ $cB }}</p></div>
+                            <div class="px-1 py-1.5 sm:w-24 sm:px-3"><p class="text-[8px] font-bold sm:text-[9px]">Tidak Ada</p><p class="text-xl font-semibold text-[#16396f] sm:text-2xl">{{ $cN }}</p></div>
                         </div>
                     </div>
-                    <div class="flex divide-x divide-slate-200 overflow-hidden rounded-md border border-slate-200 bg-white text-center"><div class="w-24 px-3 py-1.5"><p class="text-[9px] font-bold">Total Indikator</p><p class="text-2xl font-semibold text-[#16396f]">{{ $total }}</p></div><div class="w-24 px-3 py-1.5"><p class="text-[9px] font-bold">Lengkap</p><p class="text-2xl font-semibold text-[#16396f]">{{ $cL }}</p></div><div class="w-24 px-3 py-1.5"><p class="text-[9px] font-bold">Belum Lengkap</p><p class="text-2xl font-semibold text-[#16396f]">{{ $cB }}</p></div><div class="w-24 px-3 py-1.5"><p class="text-[9px] font-bold">Tidak Ada</p><p class="text-2xl font-semibold text-[#16396f]">{{ $cN }}</p></div></div>
-                </div>
-                <div class="mt-4 flex items-center gap-4 text-[11px]">
-                    <b>Progres Penilaian:</b>
-                    <div class="h-3 flex-1 rounded-full bg-slate-200"><div class="h-3 rounded-full bg-gradient-to-r from-emerald-700 to-emerald-400" style="width: {{ $progressPercent }}%"></div></div>
-                    <span class="text-slate-500">{{ $diinput }}/{{ $total }} Indikator</span>
-                    <b class="text-xl text-emerald-500">{{ $progressPercent }}%</b>
-                </div>
-            </section>
-                <section class="lg:col-start-1">
+                    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
+                        <b>Progres Penilaian:</b>
+                        <div class="order-last h-3 w-full rounded-full bg-slate-200 sm:order-none sm:w-auto sm:flex-1"><div class="h-3 rounded-full bg-gradient-to-r from-emerald-700 to-emerald-400" style="width: {{ $progressPercent }}%"></div></div>
+                        <span class="text-slate-500">{{ $diinput }}/{{ $total }} Indikator</span>
+                        <b class="text-xl text-emerald-500">{{ $progressPercent }}%</b>
+                    </div>
+                </section>
+
+                <section class="min-w-0 lg:col-start-1">
                     <div class="flex flex-wrap">
                         @foreach($tabs as $i => $cs)
-                            <button type="button" data-tab="{{ $cs['cat']->id }}" class="tab-btn border border-slate-300 px-4 py-1.5 text-[11px] font-semibold {{ $i === 0 ? 'bg-[#e3ecf8] text-[#16396f]' : 'bg-white' }}">{{ $cs['cat']->name }}</button>
+                            <button type="button" data-tab="{{ $cs['cat']->id }}" class="tab-btn border border-slate-300 px-3 py-1.5 text-[11px] font-semibold sm:px-4 {{ $i === 0 ? 'bg-[#e3ecf8] text-[#16396f]' : 'bg-white' }}">{{ $cs['cat']->name }}</button>
                         @endforeach
                     </div>
-                    <div class="card rounded-tl-none p-5">
+                    <div class="card min-w-0 rounded-tl-none p-4 sm:p-5">
                         @forelse($tabs as $i => $cs)
                             @php $cat = $cs['cat']; @endphp
                             <div data-panel="{{ $cat->id }}" class="tab-panel {{ $i === 0 ? '' : 'hidden' }}">
@@ -378,7 +391,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
                                         </tbody>
                                     </table>
                                 </div>
-@endif
+                                @endif
                             </div>
                         @empty
                             <p class="italic text-slate-500">Belum ada tugas/kategori yang aktif dari Master Admin.</p>
@@ -389,7 +402,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
                     </div>
                 </section>
 
-                <aside class="space-y-3 lg:col-start-2 lg:row-start-2">
+                <aside class="min-w-0 space-y-3 lg:col-start-2 lg:row-start-2">
                     <div class="card p-4 text-xs">
                         <h4 class="mb-2 text-sm font-bold">Ringkasan Penilaian</h4>
                         <p class="flex justify-between py-1"><span>Total Indikator</span><b>{{ $total }}</b></p>
@@ -412,12 +425,19 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
 <script>
     const $ = s => document.querySelectorAll(s);
     const titles = { dashboard: 'Dashboard', penilaian: 'Form Penilaian OPD' };
+    const sb = $('#sb')[0], ov = $('#ov')[0];
+    const openSb = () => { sb.classList.remove('-translate-x-full'); ov.classList.remove('hidden'); };
+    const closeSb = () => { sb.classList.add('-translate-x-full'); ov.classList.add('hidden'); };
+    $('#burger')[0].onclick = openSb;
+    $('#sb-close')[0].onclick = closeSb;
+    ov.onclick = closeSb;
     function view(v) {
         $('#v-dashboard')[0].classList.toggle('hidden', v !== 'dashboard');
         $('#v-penilaian')[0].classList.toggle('hidden', v !== 'penilaian');
         $('#ttl')[0].textContent = titles[v];
         $('#sub')[0].classList.toggle('hidden', v !== 'penilaian');
         $('[data-view]').forEach(b => b.classList.toggle('bg-[#3f7bc9]', b.dataset.view === v));
+        closeSb();
         window.scrollTo(0, 0);
     }
     function tab(id) {
