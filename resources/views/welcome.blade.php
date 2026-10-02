@@ -339,37 +339,37 @@
     </section>
 
     <!-- PERINGKAT -->
-    <section id="peringkat" class="bg-gradient-to-b from-[#F0F5FB] to-white px-6 py-24">
+    <section id="peringkat" class="bg-gradient-to-b from-[#F0F5FB] to-white px-6 py-14">
       <div class="mx-auto max-w-5xl">
         <div class="rv mx-auto max-w-2xl text-center">
           <p class="text-sm font-bold uppercase tracking-widest text-brand">Leaderboard</p>
-          <h3 class="mt-2 text-3xl font-extrabold sm:text-4xl">Top 5 Peringkat Kinerja OPD Tahun 2026</h3>
+          <h3 class="mt-8 text-2xl font-extrabold sm:text-3xl">Top 5 Peringkat Kinerja OPD Tahun 2026</h3>
           <p class="mt-3 text-slate-500">
             Ringkasan peringkat pantauan tingkat kepatuhan &amp; skor penilaian PPID pelaksana seluruh OPD di
             wilayah Banyumas.
           </p>
         </div>
-        <div class="mt-12 space-y-4">
+        <div class="mt-8 space-y-3">
           @foreach ($ranks as $i => [$n, $s, $sc, $w, $c])
           <div
-            class="rv flex flex-col gap-4 rounded-3xl border {{ $i == 0 ? 'border-amber-300 bg-gradient-to-r from-amber-50 to-white shadow-xl shadow-amber-200/40' : 'border-slate-100 bg-white shadow-md' }} p-5 sm:flex-row sm:items-center sm:p-6"
+            class="rv flex flex-col gap-3 rounded-2xl border {{ $i == 0 ? 'border-amber-300 bg-gradient-to-r from-amber-50 to-white shadow-xl shadow-amber-200/40' : 'border-slate-100 bg-white shadow-md' }} p-4 sm:flex-row sm:items-center"
             style="transition-delay: {{ $i * 80 }}ms"
           >
             <span
-              class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-xl font-extrabold {{ $i == 0 ? 'bg-amber-400 text-white' : 'bg-navy/5 text-navy' }}"
+              class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xl font-extrabold {{ $i == 0 ? 'bg-amber-400 text-white' : 'bg-navy/5 text-navy' }}"
             >
               {{ $i + 1 }}
             </span>
             <div class="min-w-0 flex-1">
-              <p class="text-lg font-extrabold text-[#15304A] sm:text-xl">{{ $n }}</p>
+              <p class="text-lg font-extrabold text-[#15304A] sm:text-lg">{{ $n }}</p>
               <p class="text-sm text-slate-500">{{ $s }}</p>
             </div>
-            <div class="w-full sm:w-64">
+            <div class="w-full sm:w-56">
               <div class="h-2.5 rounded-full bg-slate-200">
                 <div class="bar h-full rounded-full" data-w="{{ $w }}" style="background: {{ $c }}"></div>
               </div>
             </div>
-            <p class="text-2xl font-extrabold text-navy sm:w-20 sm:text-right">{{ $sc }}</p>
+            <p class="text-xl font-extrabold text-navy sm:w-16 sm:text-right">{{ $sc }}</p>
           </div>
           @endforeach
         </div>
@@ -431,21 +431,21 @@
     </section>
 
     <!-- ALUR & REGULASI -->
-    <section id="alur-regulasi" class="px-6 py-24">
-      <div class="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-2">
-        <div class="rv rounded-[2rem] border border-slate-100 bg-white p-8 shadow-xl shadow-navy/10 sm:p-10">
-          <h3 class="text-2xl font-extrabold sm:text-3xl">Alur Penilaian Monev</h3>
+    <section id="alur-regulasi" class="px-6 py-16">
+      <div class="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-2">
+        <div class="rv rounded-[1.5rem] border border-slate-100 bg-white p-6 shadow-xl shadow-navy/10 sm:p-8">
+          <h3 class="text-xl font-extrabold sm:text-2xl">Alur Penilaian Monev</h3>
           <ol
-            class="relative mt-8 space-y-7 before:absolute before:bottom-4 before:left-5 before:top-4 before:w-0.5 before:bg-gradient-to-b before:from-navy before:to-brand/20"
+            class="relative mt-8 space-y-5 before:absolute before:bottom-4 before:left-5 before:top-4 before:w-0.5 before:bg-gradient-to-b before:from-navy before:to-brand/20"
           >
             @foreach ($alur as $i => $s)
             <li class="relative flex items-start gap-4">
               <span
-                class="z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy font-extrabold text-white ring-4 ring-white"
+                class="z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-navy font-extrabold text-white ring-4 ring-white"
               >
                 {{ $i + 1 }}
               </span>
-              <p class="pt-1.5 text-lg leading-snug text-slate-700">{{ $s }}</p>
+              <p class="pt-1.5 text-sm leading-snug text-slate-700">{{ $s }}</p>
             </li>
             @endforeach
           </ol>
@@ -459,15 +459,15 @@
         <div class="rv" style="transition-delay: 0.1s">
           <h3 class="text-2xl font-extrabold sm:text-3xl">Regulasi</h3>
           <p class="mt-1 text-slate-500">Landasan hukum penyelenggaraan sistem</p>
-          <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <div class="mt-6 grid gap-3 sm:grid-cols-2">
             @foreach ($reg as $i => $r)
             @php [$a, $b] = explode(' tentang ', $r, 2); @endphp
             <div
-              class="rounded-3xl bg-navy p-5 text-white shadow-lg shadow-navy/20 transition hover:-translate-y-1 hover:bg-[#0b3a85] {{ $i == 6 ? 'sm:col-span-2' : '' }}"
+              class="rounded-2xl bg-navy p-4 text-white shadow-lg shadow-navy/20 transition hover:-translate-y-1 hover:bg-[#0b3a85] {{ $i == 6 ? 'sm:col-span-2' : '' }}"
             >
-              <p class="text-xs font-bold uppercase tracking-wider text-lime">⚖ Regulasi {{ $i + 1 }}</p>
-              <p class="mt-2 font-extrabold">{{ $a }}</p>
-              <p class="mt-1 text-sm text-white/75">tentang {{ $b }}</p>
+              <p class="text-{10px} font-bold uppercase tracking-wider text-lime">⚖ Regulasi {{ $i + 1 }}</p>
+              <p class="mt-2 text-sm font-extrabold">{{ $a }}</p>
+              <p class="mt-1 text-xs text-white/75">tentang {{ $b }}</p>
             </div>
             @endforeach
           </div>
@@ -482,7 +482,7 @@
       <div class="md:col-span-5 space-y-4">
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">
-            <img src="{{ asset('images/logo-pemda.png') }}" alt="Logo Pemda" class="h-[50px] -scale-x-100" /><span class="font-logo text-4xl"></span>
+            <img src="{{ asset('images/logo-pemda.png') }}" alt="Logo Pemda" class="w-full h-full object-contain" /><span class="font-logo text-4xl"></span>
           </div>
           <span class="font-black text-lg tracking-tight">SIMONEVKOM</span>
         </div>
