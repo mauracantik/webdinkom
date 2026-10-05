@@ -100,38 +100,52 @@ html{overflow-x:hidden}
 <div id="pengumuman-notifikasi" class="absolute right-2 top-14 z-30 hidden w-[min(92vw,560px)] rounded-md border border-slate-300 bg-white shadow-lg sm:right-16">
     <div class="flex items-center justify-between border-b border-slate-200 px-6 py-3">
         <h3 class="font-bold text-slate-900">Notifikasi</h3>
-        <span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-semibold">
-            {{ count($notifications) }} Baru
-        </span>
+        @if($unreadCount > 0)
+            <span class="text-xs bg-red-100 text-red-600 px-2.5 py-0.5 rounded-full font-bold">
+                {{ $unreadCount }} Belum Dibaca
+            </span>
+        @else
+            <span class="text-xs bg-slate-100 text-slate-500 px-2.5 py-0.5 rounded-full font-medium">
+                Semua Sudah Dibaca
+            </span>
+        @endif
     </div>
     
     <div class="max-h-[70vh] space-y-3 overflow-y-auto p-4">
         @forelse($notifications as $notif)
-            <div class="rounded-md bg-[#d8e2ee] p-4 text-sm">
+            <div class="relative rounded-md p-4 text-sm transition-all {{ !$notif->is_read ? 'bg-[#d8e2ee] border-l-4 border-blue-600' : 'bg-slate-50 border border-slate-200 opacity-75' }}">
+                
                 <div class="flex items-center gap-2 font-bold text-slate-800">
-                    <svg class="ic fill-amber-300 stroke-amber-600"><use href="#i-warn"/></svg>
-                    <svg class="ic h-4 w-4 text-red-500"><use href="#i-clock"/></svg>
+                    @if(!$notif->is_read)
+                        <span class="inline-block h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
+                    @endif
+                    
                     <span class="min-w-0 break-words">{{ $notif->title }}</span>
                 </div>
                 
                 @if($notif->message)
-                    <p class="mt-1 break-words pl-7 text-slate-700">{{ $notif->message }}</p>
+                    <p class="mt-1 break-words pl-5 text-slate-600">{{ $notif->message }}</p>
                 @endif
                 
-                <div class="mt-2 flex items-center justify-between pl-7 text-xs text-slate-500">
+                <div class="mt-2 flex items-center justify-between pl-5 text-xs text-slate-500">
                     <span>{{ $notif->created_at->diffForHumans() }}</span>
-                    <form action="{{ route('opd.notifications.read', $notif->id) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit" class="font-semibold text-[#16396f] hover:underline cursor-pointer">
-                            Tandai Dibaca
-                        </button>
-                    </form>
+                    
+                    @if(!$notif->is_read)
+                        <form action="{{ route('opd.notifications.read', $notif->id) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="font-semibold text-blue-700 hover:text-blue-900 hover:underline cursor-pointer">
+                                Tandai Dibaca
+                            </button>
+                        </form>
+                    @else
+                        <span class="italic text-slate-400">Sudah dibaca</span>
+                    @endif
                 </div>
             </div>
         @empty
             <div class="py-8 text-center text-sm text-slate-500">
-                <p>Tidak ada notifikasi baru.</p>
+                <p>Tidak ada riwayat notifikasi.</p>
             </div>
         @endforelse
     </div>

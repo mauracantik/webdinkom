@@ -83,10 +83,14 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        $notifications = Notification::where('user_id', $user->id)
-            ->where('is_read', false)
-            ->latest()
-            ->get();
+$notifications = Notification::where('user_id', $user->id)
+    ->latest()
+    ->take(15)
+    ->get();
+
+$unreadCount = Notification::where('user_id', $user->id)
+    ->where('is_read', false)
+    ->count();
 
         // 6. Data Publikasi Berita / Instagram OPD (5 Poin per Postingan)
         $posts = OpdPost::where('opd_id', $opd->id)->latest()->get();
@@ -100,6 +104,7 @@ class DashboardController extends Controller
             'top10Opds',
             'announcements',
             'notifications',
+            'unreadCount',
             'posts',
             'publicationPoints'
         ));
