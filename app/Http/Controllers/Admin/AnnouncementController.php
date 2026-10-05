@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
+use App\Models\Notification;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,7 +20,7 @@ class AnnouncementController extends Controller
             ->latest()
             ->paginate(10);
 
-       return view('admin.announcements', compact('announcements'));
+        return view('admin.announcements', compact('announcements'));
     }
 
     /**
@@ -30,7 +32,7 @@ class AnnouncementController extends Controller
     }
 
     /**
-     * Simpan pengumuman baru untuk seluruh OPD.
+     * Simpan pengumuman baru untuk seluruh OPD dan sebar notifikasi.
      */
     public function store(Request $request)
     {
@@ -43,7 +45,7 @@ class AnnouncementController extends Controller
             'content.required' => 'Isi pemberitahuan wajib diisi.',
         ]);
 
-        Announcement::create([
+        $announcement = Announcement::create([
             'created_by' => Auth::id(),
             'title'      => $validated['title'],
             'content'    => $validated['content'],
@@ -51,8 +53,20 @@ class AnnouncementController extends Controller
             'status'     => 'published',
         ]);
 
+        // Kirim notifikasi ke semua akun dengan role 'opd'
+        $opdUsers = User::where('role', 'opd')->get();
+        foreach ($opdUsers as $user) {
+            Notification::create([
+                'user_id' => $user->id,
+                'title'   => 'Pengumuman Baru: ' . $announcement->title,
+                'message' => \Illuminate\Support\Str::limit(strip_tags($announcement->content), 120),
+                'url'     => route('opd.dashboard'),
+                'is_read' => false,
+            ]);
+        }
+
         return redirect()->route('admin.announcements.index')
-            ->with('success', 'Informasi baru berhasil diterbitkan ke seluruh OPD.');
+            ->with('success', 'Informasi baru berhasil diterbitkan dan dinotifikasikan ke seluruh OPD.');
     }
 
     /**

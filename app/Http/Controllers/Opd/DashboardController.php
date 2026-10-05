@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Opd;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Category;
-use App\Models\ComplianceNotification;
+use App\Models\Notification; 
 use App\Models\Opd;
 use App\Models\OpdPost;
 use Illuminate\Support\Facades\Auth;
@@ -42,7 +42,6 @@ class DashboardController extends Controller
                 $sub = $indicator->submissions->first();
                 if ($sub) {
                     $submittedIndicatorsCount++;
-                    // Kalau approved, jumlahkan LANGSUNG persentase bobot indikatornya
                     if ($sub->status === 'approved') {
                         $myScore += (float) $indicator->weight;
                     }
@@ -57,7 +56,7 @@ class DashboardController extends Controller
             ? round(min(100, ($submittedIndicatorsCount / $totalIndicatorsCount) * 100)) 
             : 0;
 
-        // 4. Hitung Leaderboard 10 Besar (Top 10) - Langsung menjumlahkan bobot indikator yang approved
+        // 4. Hitung Leaderboard 10 Besar (Top 10)
         $top10Opds = Opd::with([
             'submissions' => function ($q) {
                 $q->where('status', 'approved')
@@ -66,7 +65,6 @@ class DashboardController extends Controller
             }
         ])->get()
             ->map(function ($item) {
-                // Jumlahkan langsung bobot indikator yang disetujui untuk OPD ini
                 $score = $item->submissions->sum(fn($sub) => (float) ($sub->indicator?->weight ?? 0));
 
                 return (object) [
@@ -79,13 +77,13 @@ class DashboardController extends Controller
             ->take(10)
             ->values();
 
-        // 5. Pengumuman aktif dan notifikasi belum dibaca
+        // 5. Pengumuman aktif dan notifikasi belum dibaca milik user OPD ini
         $announcements = Announcement::where('status', 'published')
             ->latest()
             ->take(5)
             ->get();
 
-        $notifications = ComplianceNotification::where('opd_id', $opd->id)
+        $notifications = Notification::where('user_id', $user->id)
             ->where('is_read', false)
             ->latest()
             ->get();
@@ -108,11 +106,14 @@ class DashboardController extends Controller
     }
 
     /**
-     * Tandai notifikasi pengingat sudah dibaca
+     * Tandai notifikasi sudah dibaca
      */
-    public function markNotificationRead(ComplianceNotification $notification)
+    public function markNotificationRead(Notification $notification)
     {
-        $notification->update(['is_read' => true]);
+        if ($notification->user_id === Auth::id()) {
+            $notification->update(['is_read' => true]);
+        }
+
         return redirect()->back();
     }
 }
