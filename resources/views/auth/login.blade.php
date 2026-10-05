@@ -320,9 +320,9 @@
             <button
                 type="button"
                 class="back-button"
-                onclick="window.history.back()"
+                onclick="window.location.href='{{ route('landing') }}'"
             >
-                BACK
+                BACK 
             </button>
 
         </form>
