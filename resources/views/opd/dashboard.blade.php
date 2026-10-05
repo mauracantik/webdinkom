@@ -87,10 +87,12 @@ html{overflow-x:hidden}
                 <p id="sub" class="hidden text-xs text-[#1a3f7a] sm:text-sm">Lengkapi penilaian berdasarkan indikator yang tersedia</p>
             </div>
         </div>
-        <div class="flex shrink-0 items-center gap-3 text-[#1a3f7a] sm:gap-5">
+       <div class="flex shrink-0 items-center gap-3 text-[#1a3f7a] sm:gap-5">
             <button id="bell" type="button" class="relative" aria-label="Notifikasi">
                 <svg class="ic h-6 w-6 fill-current"><use href="#i-bell"/></svg>
-                @if($notifications->count() > 0)<span class="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-red-500"></span>@endif
+                @if(isset($unreadCount) && $unreadCount > 0)
+                    <span class="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
+                @endif
             </button>
             <b class="hidden text-lg sm:inline">Admin</b>
             <svg class="ic h-8 w-8 sm:h-9 sm:w-9"><use href="#i-user"/></svg>
