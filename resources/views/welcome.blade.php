@@ -518,7 +518,7 @@
         <h5 class="text-xs font-bold uppercase tracking-wider text-white">Contact Us</h5>
         <div class="text-xs text-blue-200/80 space-y-1">
           <p>Telp: (0281) 636000</p>
-          <p>dinkominfo@@banyumaskab.go.id</p>
+          <p>dinkominfo@banyumaskab.go.id</p>
         </div>
       </div>
     </div>
