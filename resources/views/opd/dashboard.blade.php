@@ -97,31 +97,45 @@ html{overflow-x:hidden}
         </div>
 
         <!-- Popup Notifikasi -->
-        <div id="pengumuman-notifikasi" class="absolute right-2 top-14 z-30 hidden w-[min(92vw,560px)] rounded-md border border-slate-300 bg-white shadow-lg sm:right-16">
-            <h3 class="border-b border-slate-400 px-6 py-3 font-bold text-slate-900">Notifikasi</h3>
-            <div class="max-h-[70vh] space-y-3 overflow-y-auto p-4">
-                @forelse($notifications as $notif)
-                    <div class="rounded-md bg-[#d8e2ee] p-4 text-sm">
-                        <div class="flex items-center gap-2 font-bold">
-                            <svg class="ic fill-amber-300 stroke-amber-600"><use href="#i-warn"/></svg>
-                            <svg class="ic h-4 w-4 text-red-500"><use href="#i-clock"/></svg>
-                            <span class="min-w-0 break-words">{{ $notif->title ?? $notif->message }}</span>
-                        </div>
-                        @if($notif->title && $notif->message)<p class="mt-1 break-words pl-7">{{ $notif->message }}</p>@endif
-                        <div class="mt-1 flex items-center justify-between pl-7 text-xs text-slate-500">
-                            <span>{{ $notif->created_at->diffForHumans() }}</span>
-                            <form action="{{ route('opd.notifications.read', $notif->id) }}" method="POST">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit" class="font-semibold text-[#16396f] hover:underline">Tandai Dibaca</button>
-                            </form>
-                        </div>
-                    </div>
-                @empty
-                    <p class="p-2 text-sm italic text-slate-500">Tidak ada notifikasi kepatuhan yang belum dibaca.</p>
-                @endforelse
+<div id="pengumuman-notifikasi" class="absolute right-2 top-14 z-30 hidden w-[min(92vw,560px)] rounded-md border border-slate-300 bg-white shadow-lg sm:right-16">
+    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-3">
+        <h3 class="font-bold text-slate-900">Notifikasi</h3>
+        <span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-semibold">
+            {{ count($notifications) }} Baru
+        </span>
+    </div>
+    
+    <div class="max-h-[70vh] space-y-3 overflow-y-auto p-4">
+        @forelse($notifications as $notif)
+            <div class="rounded-md bg-[#d8e2ee] p-4 text-sm">
+                <div class="flex items-center gap-2 font-bold text-slate-800">
+                    <svg class="ic fill-amber-300 stroke-amber-600"><use href="#i-warn"/></svg>
+                    <svg class="ic h-4 w-4 text-red-500"><use href="#i-clock"/></svg>
+                    <span class="min-w-0 break-words">{{ $notif->title }}</span>
+                </div>
+                
+                @if($notif->message)
+                    <p class="mt-1 break-words pl-7 text-slate-700">{{ $notif->message }}</p>
+                @endif
+                
+                <div class="mt-2 flex items-center justify-between pl-7 text-xs text-slate-500">
+                    <span>{{ $notif->created_at->diffForHumans() }}</span>
+                    <form action="{{ route('opd.notifications.read', $notif->id) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="font-semibold text-[#16396f] hover:underline cursor-pointer">
+                            Tandai Dibaca
+                        </button>
+                    </form>
+                </div>
             </div>
-        </div>
+        @empty
+            <div class="py-8 text-center text-sm text-slate-500">
+                <p>Tidak ada notifikasi baru.</p>
+            </div>
+        @endforelse
+    </div>
+</div>
     </header>
 
     <main class="space-y-5 px-4 pb-12 pt-4 sm:px-6">
