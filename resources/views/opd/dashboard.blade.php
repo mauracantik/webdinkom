@@ -17,7 +17,6 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
 }
 html{overflow-x:hidden}
 </style>
-
 </head>
 <body class="min-h-screen overflow-x-hidden bg-white text-slate-800">
 <svg width="0" height="0" class="absolute"><defs>
@@ -39,7 +38,6 @@ html{overflow-x:hidden}
 </defs></svg>
 
 @php
-    // Hanya olah data tampilan dari variabel yang sudah dikirim controller
     $p = fn($n, $t) => $t > 0 ? round($n / $t * 100, 2) : 0;
     $catStats = $categories->map(function ($cat) use ($p) {
         $s = $cat->indicators->map(fn($i) => $i->submissions->first());
@@ -48,7 +46,6 @@ html{overflow-x:hidden}
         $b = $s->filter(fn($x) => $x && $x->status !== 'approved')->count();
         return ['cat' => $cat, 't' => $t, 'l' => $l, 'b' => $b, 'n' => $t - $l - $b, 'p' => $p($l, $t)];
     });
-    // Tab Berita selalu ada (berisi publikasi); kalau belum ada kategori "Berita" di DB, dibuatkan tab virtual
     $tabs = $catStats->contains(fn($c) => strcasecmp(trim($c['cat']->name), 'Berita') === 0)
         ? $catStats
         : $catStats->concat([[
@@ -60,10 +57,10 @@ html{overflow-x:hidden}
     $dA = $p($cL, $total); $dB = $dA + $p($cB, $total);
 @endphp
 
-<!-- Overlay sidebar (khusus mobile) -->
+<!-- Overlay sidebar (mobile) -->
 <div id="ov" class="fixed inset-0 z-30 hidden bg-black/40 md:hidden"></div>
 
-<!-- Sidebar: off-canvas di mobile, tetap tampil di desktop -->
+<!-- Sidebar -->
 <aside id="sb" class="fixed inset-y-0 left-0 z-40 w-56 -translate-x-full bg-[#16396f] text-white transition-transform duration-200 md:translate-x-0">
     <div class="flex items-center gap-3 border-b border-white/30 px-5 py-5">
         <img src="{{ asset('images/logo-pemda.png') }}" alt="Logo" class="h-9 w-9 shrink-0 rounded-full bg-white object-contain">
@@ -297,11 +294,20 @@ html{overflow-x:hidden}
                                 @if(!empty($cat->deadline))
                                 <p class="mb-3 text-xs text-slate-500">Bobot {{ $cat->weight }}% · Tenggat {{ \Carbon\Carbon::parse($cat->deadline)->format('d M Y, H:i') }} WIB · {{ $cat->description }}</p>
                                 @endif
+
                                 @if(strcasecmp(trim($cat->name), 'Berita') === 0)
-                                    {{-- Kategori Berita: Jenis Berita menggantikan Status Penilaian; logic publikasi (+5 poin) tetap --}}
+                                    {{-- Tab Berita --}}
                                     <div class="overflow-x-auto">
                                         <table class="w-full min-w-[640px] text-sm">
-                                            <thead class="bg-slate-200"><tr><th class="th w-10">No.</th><th class="th">Judul Postingan</th><th class="th">Link Bukti</th><th class="th w-44">Jenis Berita</th><th class="th w-32">Poin</th></tr></thead>
+                                            <thead class="bg-slate-200">
+                                                <tr>
+                                                    <th class="th w-10">No.</th>
+                                                    <th class="th">Judul Postingan</th>
+                                                    <th class="th">Link Bukti</th>
+                                                    <th class="th w-44">Jenis Berita</th>
+                                                    <th class="th w-32">Poin</th>
+                                                </tr>
+                                            </thead>
                                             <tbody>
                                                 @foreach($posts as $idx => $post)
                                                     <tr class="border-t border-slate-200 align-top">
@@ -345,52 +351,96 @@ html{overflow-x:hidden}
                                         </table>
                                     </div>
                                     <p class="mt-2 text-xs text-slate-500">{{ $posts->count() }} tautan · {{ $publicationPoints }} poin</p>
+
                                 @else
-                                <div class="overflow-x-auto">
-                                    <table class="w-full min-w-[640px] text-sm">
-                                        <thead class="bg-slate-200"><tr><th class="th w-10">No.</th><th class="th">Indikator</th><th class="th">Link Bukti</th><th class="th w-36">Status Penilaian</th><th class="th">Catatan</th></tr></thead>
-                                        <tbody>
-                                            @forelse($cat->indicators as $idx => $ind)
-                                                @php $sub = $ind->submissions->first(); $lock = $sub && $sub->status === 'approved'; @endphp
-                                                <tr class="border-t border-slate-200 align-top">
-                                                    <td class="px-3 py-2.5">{{ $idx + 1 }}</td>
-                                                    <td class="px-3 py-2.5">{{ $ind->name }}<span class="block text-[11px] text-slate-400">{{ $ind->description ?? '-' }} · Bobot {{ $ind->weight }}%</span></td>
-                                                    <td class="px-3 py-2.5">
-                                                        @unless($lock)
-                                                            <form id="f{{ $ind->id }}" action="{{ route('opd.submission.store', $ind->id) }}" method="POST" class="hidden">@csrf</form>
-                                                        @endunless
-                                                        <div class="flex items-center gap-2">
-                                                            <input type="url" name="link_url" @unless($lock) form="f{{ $ind->id }}" @else readonly @endunless value="{{ $sub->link_url ?? '' }}" placeholder="https://drive.google.com/..." class="w-full min-w-[150px] rounded bg-[#dbe7f7] px-2 py-1 text-xs text-[#1a4fa0] underline placeholder:no-underline" required>
-                                                            <a href="{{ $sub->link_url ?? '#' }}" target="_blank" aria-label="Buka tautan" class="text-slate-600"><svg class="ic h-4 w-4"><use href="#i-ext"/></svg></a>
-                                                        </div>
-                                                    </td>
-                                                    <td class="px-3 py-2.5">
-                                                        @if(!$sub)
-                                                            <span class="pill bg-red-100 text-red-600">Tidak Ada</span>
-                                                        @elseif($sub->status === 'approved')
-                                                            <span class="pill bg-[#dbe7f7] text-[#16396f]">Lengkap</span>
-                                                        @elseif($sub->status === 'rejected')
-                                                            <span class="pill bg-red-100 text-red-600">Ditolak</span>
-                                                            <span class="mt-1 block text-[11px] text-slate-500">Alasan: {{ $sub->rejection_reason }}</span>
-                                                        @else
-                                                            <span class="pill bg-amber-100 text-amber-700">Belum Lengkap</span>
-                                                        @endif
-                                                    </td>
-                                                    <td class="px-3 py-2.5">
-                                                        <div class="flex items-center gap-2">
-                                                            <input type="text" name="notes_opd" @unless($lock) form="f{{ $ind->id }}" @else readonly @endunless value="{{ $sub->notes_opd ?? '' }}" placeholder="Catatan opsional..." class="w-full min-w-[110px] rounded bg-[#dbe7f7] px-2 py-1 text-xs">
-                                                            @unless($lock)
-                                                                <button type="submit" form="f{{ $ind->id }}" class="rounded bg-[#16396f] px-3 py-1 text-xs font-semibold text-white">{{ $sub ? 'Update' : 'Kirim' }}</button>
-                                                            @endunless
-                                                        </div>
-                                                    </td>
+                                    {{-- Tab Indikator biasa --}}
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full min-w-[700px] text-sm">
+                                            <thead class="bg-slate-200">
+                                                <tr>
+                                                    <th class="th w-10">No.</th>
+                                                    <th class="th">Indikator</th>
+                                                    <th class="th">Link Bukti</th>
+                                                    <th class="th w-36">Status Penilaian</th>
+                                                    <th class="th">Keterangan</th>
                                                 </tr>
-                                            @empty
-                                                <tr><td colspan="5" class="px-3 py-6 text-center italic text-slate-500">Belum ada indikator untuk kategori ini.</td></tr>
-                                            @endforelse
-                                        </tbody>
-                                    </table>
-                                </div>
+                                            </thead>
+                                            <tbody>
+                                                @forelse($cat->indicators as $idx => $ind)
+                                                    @php
+                                                        $sub  = $ind->submissions->first();
+                                                        $lock = $sub && $sub->status === 'approved';
+                                                        $rejected = $sub && $sub->status === 'rejected';
+                                                        // Tampilkan button jika belum approved (null, pending, rejected)
+                                                        $showBtn = !$lock;
+                                                    @endphp
+                                                    <tr class="border-t border-slate-200 align-top">
+                                                        <td class="px-3 py-2.5">{{ $idx + 1 }}</td>
+
+                                                        {{-- Indikator --}}
+                                                        <td class="px-3 py-2.5">
+                                                            {{ $ind->name }}
+                                                            <span class="block text-[11px] text-slate-400">{{ $ind->description ?? '-' }} · Bobot {{ $ind->weight }}%</span>
+                                                        </td>
+
+                                                        {{-- Link Bukti + form + button (jika bukan approved) --}}
+                                                        <td class="px-3 py-2.5">
+                                                            @unless($lock)
+                                                                <form id="f{{ $ind->id }}" action="{{ route('opd.submission.store', $ind->id) }}" method="POST" class="hidden">@csrf</form>
+                                                            @endunless
+                                                            <div class="flex items-center gap-2">
+                                                                <input
+                                                                    type="url"
+                                                                    name="link_url"
+                                                                    @unless($lock) form="f{{ $ind->id }}" @else readonly @endunless
+                                                                    value="{{ $sub->link_url ?? '' }}"
+                                                                    placeholder="https://drive.google.com/..."
+                                                                    class="w-full min-w-[150px] rounded bg-[#dbe7f7] px-2 py-1 text-xs text-[#1a4fa0] underline placeholder:no-underline"
+                                                                    required
+                                                                >
+                                                                <a href="{{ $sub->link_url ?? '#' }}" target="_blank" aria-label="Buka tautan" class="text-slate-600"><svg class="ic h-4 w-4"><use href="#i-ext"/></svg></a>
+                                                            </div>
+                                                            {{-- Button: hanya tampil jika BUKAN approved --}}
+                                                            @unless($lock)
+                                                                <input type="hidden" name="notes_opd" form="f{{ $ind->id }}" value="{{ $sub->notes_opd ?? '' }}">
+                                                                <div class="mt-1.5">
+                                                                    <button type="submit" form="f{{ $ind->id }}" class="rounded bg-[#16396f] px-3 py-1 text-xs font-semibold text-white">
+                                                                        {{ $sub ? 'Update' : 'Kirim' }}
+                                                                    </button>
+                                                                </div>
+                                                            @endunless
+                                                        </td>
+
+                                                        {{-- Status Penilaian --}}
+                                                        <td class="px-3 py-2.5">
+                                                            @if(!$sub)
+                                                                <span class="pill bg-red-100 text-red-600">Tidak Ada</span>
+                                                            @elseif($sub->status === 'approved')
+                                                                <span class="pill bg-[#dbe7f7] text-[#16396f]">Lengkap</span>
+                                                            @elseif($sub->status === 'rejected')
+                                                                <span class="pill bg-red-100 text-red-600">Ditolak</span>
+                                                            @else
+                                                                <span class="pill bg-amber-100 text-amber-700">Belum Lengkap</span>
+                                                            @endif
+                                                        </td>
+
+                                                        {{-- Keterangan: feedback/rejection_reason dari superadmin --}}
+                                                        <td class="px-3 py-2.5">
+                                                            @if(!empty($sub->rejection_reason))
+                                                                <div class="rounded bg-[#dbe7f7] px-2 py-1.5 text-[11px] leading-snug text-[#16396f]">
+                                                                    {{ $sub->rejection_reason }}
+                                                                </div>
+                                                            @else
+                                                                <span class="text-[11px] text-slate-400">—</span>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @empty
+                                                    <tr><td colspan="5" class="px-3 py-6 text-center italic text-slate-500">Belum ada indikator untuk kategori ini.</td></tr>
+                                                @endforelse
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 @endif
                             </div>
                         @empty
