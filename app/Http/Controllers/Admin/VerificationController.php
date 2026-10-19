@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 
 class VerificationController extends Controller
 {
-    // 1. Halaman Ranking Kepatuhan OPD + Tombol Aksi
     public function index()
     {
         $opds = Opd::with([

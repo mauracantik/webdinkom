@@ -12,88 +12,104 @@ use Illuminate\Support\Str;
 class OpdController extends Controller
 {
     /**
-     * Menampilkan daftar seluruh OPD beserta akun login (USN & Password)
+     * Menampilkan daftar seluruh OPD (bisa difilter kategori)
      */
-    public function index()
+    public function index(Request $request)
     {
-        $opds = Opd::with('user')->orderBy('nama_opd', 'asc')->get();
+        $query = Opd::with('user');
+
+        if ($request->filled('kategori') && $request->kategori !== 'Semua OPD') {
+            $query->where('kategori', $request->kategori);
+        }
+
+        $opds = $query->orderBy('nama_opd', 'asc')->get();
+
         return view('admin.opds.index', compact('opds'));
     }
 
     /**
-     * Tambah OPD baru beserta akun loginnya
+     * Simpan OPD Baru + Buat Akun Login Otomatis
      */
     public function store(Request $request)
     {
         $validated = $request->validate([
             'kode_opd' => 'required|string|max:30|unique:opds,kode_opd',
             'nama_opd' => 'required|string|max:255',
-            'username' => 'required|string|max:50|unique:users,username',
-            'password' => 'required|string|min:6',
+            'kategori' => 'required|string|max:50',
+            'website'  => 'nullable|url|max:255',
+            'medsos'   => 'nullable|url|max:255',
+            'kontak'   => 'nullable|string|max:50',
+            'email'    => 'nullable|email|max:100',
         ], [
             'kode_opd.unique' => 'Kode OPD sudah terdaftar.',
-            'username.unique' => 'Username ini sudah digunakan.',
+            'website.url'     => 'Format URL Website tidak valid (harus diawali https://).',
+            'medsos.url'      => 'Format URL Medsos tidak valid.',
         ]);
 
+        $kode = Str::upper($validated['kode_opd']);
+
+        // 1. Simpan Data Profil OPD
         $opd = Opd::create([
-            'kode_opd' => Str::upper($validated['kode_opd']),
+            'kode_opd' => $kode,
             'nama_opd' => $validated['nama_opd'],
+            'kategori' => $validated['kategori'],
+            'website'  => $validated['website'] ?? null,
+            'medsos'   => $validated['medsos'] ?? null,
+            'kontak'   => $validated['kontak'] ?? null,
+            'email'    => $validated['email'] ?? null,
         ]);
+
+        // 2. Generate Username & Password Otomatis
+        $cleanKode = Str::lower(str_replace([' ', '-'], '_', $kode));
+        $username = 'opd_' . $cleanKode;
+        $plainPassword = $cleanKode . '123#';
 
         User::create([
             'name'           => 'Admin ' . $opd->nama_opd,
-            'username'       => $validated['username'],
-            'password'       => Hash::make($validated['password']),
-            'plain_password' => $validated['password'], // Disimpan terenkripsi, bisa dibaca master admin
+            'username'       => $username,
+            'password'       => Hash::make($plainPassword),
+            'plain_password' => $plainPassword,
             'role'           => 'opd',
             'opd_id'         => $opd->id,
         ]);
 
-        return redirect()->back()->with('success', "Data OPD {$opd->nama_opd} dan akun login berhasil dibuat.");
+        return redirect()->route('admin.opds.index')->with('success', "OPD {$opd->nama_opd} berhasil ditambahkan! Username: {$username}");
     }
 
     /**
-     * Update data OPD atau reset password akun OPD
+     * Update Data OPD
      */
     public function update(Request $request, Opd $opd)
     {
-        $user = $opd->user;
-
         $validated = $request->validate([
             'nama_opd' => 'required|string|max:255',
-            'username' => 'required|string|max:50|unique:users,username,' . ($user ? $user->id : 'NULL'),
-            'password' => 'nullable|string|min:6', // Kosongkan jika password tidak diubah
+            'kategori' => 'required|string|max:50',
+            'website'  => 'nullable|url|max:255',
+            'medsos'   => 'nullable|url|max:255',
+            'kontak'   => 'nullable|string|max:50',
+            'email'    => 'nullable|email|max:100',
         ]);
 
-        $opd->update([
-            'nama_opd' => $validated['nama_opd'],
-        ]);
+        $opd->update($validated);
 
-        if ($user) {
-            $updateData = [
-                'name'     => 'Admin ' . $opd->nama_opd,
-                'username' => $validated['username'],
-            ];
-
-            if (!empty($validated['password'])) {
-                $updateData['password'] = Hash::make($validated['password']);
-                $updateData['plain_password'] = $validated['password'];
-            }
-
-            $user->update($updateData);
+        // Update nama user jika nama OPD diubah
+        if ($opd->user) {
+            $opd->user->update([
+                'name' => 'Admin ' . $opd->nama_opd
+            ]);
         }
 
-        return redirect()->back()->with('success', "Data OPD dan kredensial berhasil diperbarui.");
+        return redirect()->route('admin.opds.index')->with('success', "Data OPD {$opd->nama_opd} berhasil diperbarui.");
     }
 
     /**
-     * Hapus OPD beserta relasi akun & submission-nya
+     * Hapus OPD dan data terkait
      */
     public function destroy(Opd $opd)
     {
-        // User dan Submission akan otomatis terhapus sesuai cascadeOnDelete
+        $nama = $opd->nama_opd;
         $opd->delete();
 
-        return redirect()->back()->with('success', 'Data OPD berhasil dihapus.');
+        return redirect()->route('admin.opds.index')->with('success', "Data OPD {$nama} berhasil dihapus.");
     }
 }

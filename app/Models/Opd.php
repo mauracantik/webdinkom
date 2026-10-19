@@ -14,6 +14,11 @@ class Opd extends Model
     protected $fillable = [
         'kode_opd',
         'nama_opd',
+        'kategori',
+        'website',
+        'medsos',
+        'kontak',
+        'email',
     ];
 
     public function user(): HasOne

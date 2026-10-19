@@ -39,6 +39,7 @@ Route::middleware(['auth', 'role:master_admin'])->prefix('admin')->name('admin.'
 
     // Kelola Akun OPD
     Route::resource('opds', OpdController::class);
+    Route::post('/opds/{opd}/reset-password', [OpdController::class, 'resetPassword'])->name('opds.reset-password');
 
     // Kategori Penilaian (CRUD)
     Route::resource('categories', CategoryController::class);

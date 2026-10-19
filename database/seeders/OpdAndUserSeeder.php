@@ -24,47 +24,195 @@ class OpdAndUserSeeder extends Seeder
             ]
         );
 
-        // 2. Daftar OPD Contoh (Bisa disesuaikan dengan daftar resmi daerah kamu)
+        // 2. Daftar Resmi OPD Kabupaten Banyumas
         $daftarOpd = [
-            ['kode' => 'SETDA', 'nama' => 'Sekretariat Daerah'],
-            ['kode' => 'SETWAN', 'nama' => 'Sekretariat DPRD'],
-            ['kode' => 'INSPEKTORAT', 'nama' => 'Inspektorat Daerah'],
-            ['kode' => 'DINKES', 'nama' => 'Dinas Kesehatan'],
-            ['kode' => 'DINDIKBUD', 'nama' => 'Dinas Pendidikan dan Kebudayaan'],
-            ['kode' => 'DPUPR', 'nama' => 'Dinas Pekerjaan Umum dan Penataan Ruang'],
-            ['kode' => 'DINSOS', 'nama' => 'Dinas Sosial, Pengendalian Penduduk dan KB'],
-            ['kode' => 'DINTANGKAB', 'nama' => 'Dinas Tenaga Kerja'],
-            ['kode' => 'DINPERINDAG', 'nama' => 'Dinas Perindustrian dan Perdagangan'],
-            ['kode' => 'DINKOPUKM', 'nama' => 'Dinas Koperasi dan UKM'],
-            ['kode' => 'DINPORAPAR', 'nama' => 'Dinas Pemuda, Olahraga dan Pariwisata'],
-            ['kode' => 'DLH', 'nama' => 'Dinas Lingkungan Hidup'],
-            ['kode' => 'DUKCAPIL', 'nama' => 'Dinas Kependudukan dan Pencatatan Sipil'],
-            ['kode' => 'DINKOMINFO', 'nama' => 'Dinas Komunikasi dan Informatika'],
-            ['kode' => 'DISHUB', 'nama' => 'Dinas Perhubungan'],
-            ['kode' => 'DISTAN', 'nama' => 'Dinas Pertanian'],
-            ['kode' => 'DKPP', 'nama' => 'Dinas Ketahanan Pangan dan Perikanan'],
-            ['kode' => 'DPMPTSP', 'nama' => 'Dinas Penanaman Modal dan PTSP'],
-            ['kode' => 'DINARPUS', 'nama' => 'Dinas Kearsipan dan Perpustakaan'],
-            ['kode' => 'SATPOLPP', 'nama' => 'Satuan Polisi Pamong Praja'],
-            ['kode' => 'BAPELITBANGDA', 'nama' => 'Badan Perencanaan Pembangunan Daerah'],
-            ['kode' => 'BKPSDM', 'nama' => 'Badan Kepegawaian dan Pengembangan SDM'],
-            ['kode' => 'BPKAD', 'nama' => 'Badan Pengelolaan Keuangan dan Aset Daerah'],
-            ['kode' => 'BAPENDA', 'nama' => 'Badan Pendapatan Daerah'],
-            ['kode' => 'BPBD', 'nama' => 'Badan Penanggulangan Bencana Daerah'],
-            ['kode' => 'BAKESBANGPOL', 'nama' => 'Badan Kesatuan Bangsa dan Politik'],
-            ['kode' => 'RSUD_GOETENG', 'nama' => 'RSUD dr. R. Goeteng Taroenadibrata'],
-            ['kode' => 'RSUD_PBNG', 'nama' => 'RSUD Panti Nugroho'],
-            ['kode' => 'KEC_KOTA', 'nama' => 'Kecamatan Kota'],
-            ['kode' => 'KEC_BOBOTSARI', 'nama' => 'Kecamatan Bobotsari'],
-            ['kode' => 'KEC_BUKATEJA', 'nama' => 'Kecamatan Bukateja'],
-            ['kode' => 'KEC_REMBANG', 'nama' => 'Kecamatan Rembang'],
-            ['kode' => 'KEC_KALIGONDANG', 'nama' => 'Kecamatan Kaligondang'],
+            [
+                'kode'     => 'SETDA',
+                'nama'     => 'SEKRETARIAT DAERAH KAB. BANYUMAS',
+                'kategori' => 'Sekretariat',
+                'website'  => 'https://banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'SETWAN',
+                'nama'     => 'SEKRETARIAT DPRD KAB. BANYUMAS',
+                'kategori' => 'Sekretariat',
+                'website'  => 'https://setwan.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'INSPEKTORAT',
+                'nama'     => 'INSPEKTORAT DAERAH KABUPATEN BANYUMAS',
+                'kategori' => 'Badan',
+                'website'  => 'https://inspektorat.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'BKPSDM',
+                'nama'     => 'BADAN KEPEGAWAIAN PENGEMBANGAN SDM KAB. BANYUMAS',
+                'kategori' => 'Badan',
+                'website'  => 'https://bkpsdm.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'BAKESBANGPOL',
+                'nama'     => 'BADAN KESATUAN BANGSA DAN POLITIK KAB. BANYUMAS',
+                'kategori' => 'Badan',
+                'website'  => 'https://kesbangpol.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'BKAD',
+                'nama'     => 'BADAN KEUANGAN DAN ASET DAERAH KAB. BANYUMAS',
+                'kategori' => 'Badan',
+                'website'  => 'https://bkad.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'BPBD',
+                'nama'     => 'BADAN PENANGGULANGAN BENCANA DAERAH KAB. BANYUMAS',
+                'kategori' => 'Badan',
+                'website'  => 'https://bpbd.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'BAPENDA',
+                'nama'     => 'BADAN PENDAPATAN DAERAH KAB. BANYUMAS',
+                'kategori' => 'Badan',
+                'website'  => 'https://bapenda.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'BAPPEDALITBANG',
+                'nama'     => 'BADAN PERENCANAAN PEMBANGUNAN, PENELITIAN DAN PENGEMBANGAN DAERAH KAB. BANYUMAS',
+                'kategori' => 'Badan',
+                'website'  => 'https://bappedalitbang.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINARPUS',
+                'nama'     => 'DINAS ARSIP DAN PERPUSTAKAAN KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinarpus.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DUKCAPIL',
+                'nama'     => 'DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dindukcapil.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINKES',
+                'nama'     => 'DINAS KESEHATAN KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinkes.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINKOMINFO',
+                'nama'     => 'DINAS KOMUNIKASI DAN INFORMATIKA KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinkominfo.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DLH',
+                'nama'     => 'DINAS LINGKUNGAN HIDUP KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dlh.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DPU',
+                'nama'     => 'DINAS PEKERJAAN UMUM KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dpu.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINPORABUDPAR',
+                'nama'     => 'DINAS PEMUDA, OLAH RAGA, KEBUDAYAAN DAN PARIWISATA KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinporabudpar.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DPMPTSP',
+                'nama'     => 'DINAS PENANAMAN MODAL DAN PELAYANAN TERPADU SATU PINTU KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dpmptsp.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINDIK',
+                'nama'     => 'DINAS PENDIDIKAN KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dindik.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DPPKBP3A',
+                'nama'     => 'DINAS PENGENDALIAN PENDUDUK DAN KB, PP DAN PA KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dppkbp3a.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DISHUB',
+                'nama'     => 'DINAS PERHUBUNGAN KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinhub.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINKANNAK',
+                'nama'     => 'DINAS PERIKANAN DAN PETERNAKAN KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinkannak.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINPERINDAG',
+                'nama'     => 'DINAS PERINDUSTRIAN DAN PERDAGANGAN KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinperindag.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINPERTANKP',
+                'nama'     => 'DINAS PERTANIAN DAN KETAHANAN PANGAN KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinpertankp.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINPERKIM',
+                'nama'     => 'DINAS PERUMAHAN DAN KAWASAN PERMUKIMAN KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinperkim.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINSOSPERMASDES',
+                'nama'     => 'DINAS SOSIAL DAN PEMBERDAYAAN MASYARAKAT DAN DESA KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinsospermasdes.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'DINNAKERKOPUKM',
+                'nama'     => 'DINAS TENAGA KERJA, KOPERASI DAN USAHA KECIL DAN MENENGAH KAB. BANYUMAS',
+                'kategori' => 'Dinas',
+                'website'  => 'https://dinnakerkopukm.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'SATPOLPP',
+                'nama'     => 'SATUAN POLISI PAMONG PRAJA KAB. BANYUMAS',
+                'kategori' => 'Satuan',
+                'website'  => 'https://satpolpp.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'RSUD_AJIBARANG',
+                'nama'     => 'RUMAH SAKIT UMUM DAERAH AJIBARANG',
+                'kategori' => 'RSUD',
+                'website'  => 'https://rsudajibarang.banyumaskab.go.id',
+            ],
+            [
+                'kode'     => 'RSUD_BMS',
+                'nama'     => 'RUMAH SAKIT UMUM DAERAH BANYUMAS',
+                'kategori' => 'RSUD',
+                'website'  => 'https://rsudbms.banyumaskab.go.id',
+            ],
         ];
 
         foreach ($daftarOpd as $data) {
             $opd = Opd::updateOrCreate(
                 ['kode_opd' => $data['kode']],
-                ['nama_opd' => $data['nama']]
+                [
+                    'nama_opd' => $data['nama'],
+                    'kategori' => $data['kategori'],
+                    'website'  => $data['website'],
+                    'medsos'   => null,
+                    'kontak'   => null,
+                    'email'    => Str::lower($data['kode']) . '@banyumaskab.go.id',
+                ]
             );
 
             // Format username: opd_kode (huruf kecil)
@@ -76,7 +224,7 @@ class OpdAndUserSeeder extends Seeder
                 [
                     'name'           => 'Admin ' . $data['nama'],
                     'password'       => Hash::make($defaultPassword),
-                    'plain_password' => $defaultPassword, // Master admin bisa melihat/rekap kredensial ini
+                    'plain_password' => $defaultPassword,
                     'role'           => 'opd',
                     'opd_id'         => $opd->id,
                 ]
