@@ -4,10 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Admin Dashboard - SIMONEVKOM</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
         #sidebar {
-            transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+            transition: transform 0.28s cubic-bezier(.4, 0, .2, 1);
         }
         @media (min-width: 1024px) {
             #sidebar {
@@ -21,392 +44,281 @@
             #sidebar {
                 position: fixed;
                 top: 0; left: 0;
-                z-index: 40;
+                z-index: 50;
                 transform: translateX(-100%);
             }
             #sidebar.open {
                 transform: translateX(0);
             }
         }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.6);
+        }
     </style>
 </head>
-<body class="bg-gray-100 font-sans">
+<body class="bg-[#f8fafc] text-slate-800 font-sans antialiased selection:bg-blue-500 selection:text-white">
 
-{{-- OVERLAY (mobile only) --}}
+<!-- OVERLAY (Mobile) -->
 <div id="sidebar-overlay"
-     class="hidden fixed inset-0 bg-black/50 z-30 lg:hidden"
+     class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300"
      onclick="closeSidebar()"></div>
 
 <div class="flex h-screen overflow-hidden">
 
-    {{-- SIDEBAR --}}
-    <aside id="sidebar" class="w-64 bg-slate-800 text-white flex flex-col shrink-0 h-screen overflow-y-auto">
-        <div class="px-6 py-5 border-b border-slate-700">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <img src="{{ asset('images/logo-pemda.png') }}" alt="Logo" class="w-9 h-9 rounded-full bg-white object-contain shrink-0">
-                    <span class="text-lg font-bold tracking-wide">SIMONEVKOM</span>
-                </div>
-                {{-- Tombol X tutup sidebar, muncul hanya di mobile --}}
-                <button onclick="closeSidebar()"
-                        class="lg:hidden p-1 rounded hover:bg-slate-700 transition-colors"
-                        aria-label="Tutup menu">
-                </button>
-            </div>
-        </div>
+    @include('admin.partials.sidebar')
 
-        <nav class="flex-1 py-4">
-            {{-- Dashboard --}}
-            <a href="{{ route('admin.dashboard') }}"
-               class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.dashboard') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                </svg>
-                Dashboard
-            </a>
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col overflow-y-auto min-w-0 bg-[#f8fafc]">
 
-            {{-- Verifikasi Berkas --}}
-            <a href="{{ route('admin.verifikasi.index') }}"
-               class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.verifikasi.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                Verifikasi Berkas
-            </a>
-
-            {{-- Laporan & Rekap --}}
-            <a href="{{ route('admin.reports.index') }}"
-               class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.reports.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                Laporan & Rekap
-            </a>
-
-            {{-- Kelola OPD --}}
-            <a href="{{ route('admin.opds.index') }}"
-               class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.opds.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                </svg>
-                Kelola OPD
-            </a>
-
-            {{-- Kategori & Bobot --}}
-            <a href="{{ route('admin.categories.index') }}"
-               class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.categories.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/>
-                </svg>
-                Kategori & Bobot
-            </a>
-
-            {{-- Pengumuman --}}
-            <a href="{{ route('admin.announcements.index') }}"
-               class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.announcements.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
-                </svg>
-                Pengumuman
-            </a>
-
-            {{-- Kelola Berita --}}
-            <a href="{{ route('admin.news.index') }}"
-               class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.news.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-                </svg>
-                Kelola Berita
-            </a>
-        </nav>
-
-        <div class="px-6 py-4 border-t border-slate-700">
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit"
-                        class="flex items-center gap-3 w-full text-slate-300 hover:text-white transition-colors">
-                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                    </svg>
-                    LogOut
-                </button>
-            </form>
-        </div>
-    </aside>
-
-    {{-- MAIN CONTENT --}}
-    <main class="flex-1 flex flex-col overflow-y-auto min-w-0">
-
-        {{-- TOP BAR --}}
-        <header class="bg-white border-b border-gray-200 px-4 md:px-8 py-4 flex items-center justify-between shrink-0 sticky top-0 z-20">
+        <!-- TOP BAR -->
+        <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-6 lg:px-8 py-4 flex items-center justify-between shrink-0 sticky top-0 z-30">
             <div class="flex items-center gap-3">
-                {{-- Hamburger: muncul hanya di mobile --}}
                 <button id="hamburger-btn"
                         onclick="openSidebar()"
-                        class="lg:hidden p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+                        class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
                         aria-label="Buka menu">
-                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>
-                <h1 class="text-lg md:text-xl font-bold text-gray-800">Dashboard</h1>
+                <h1 class="text-xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
             </div>
+
             <div class="flex items-center gap-3">
-                <span class="hidden sm:block font-semibold text-gray-700">Admin</span>
-                <div class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center">
-                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <span class="text-sm font-semibold text-slate-700">Admin</span>
+                <div class="w-9 h-9 rounded-full border-2 border-slate-800 flex items-center justify-center text-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
                 </div>
             </div>
         </header>
 
-        <div class="p-4 md:p-8 space-y-4 md:space-y-6">
+        <!-- DASHBOARD BODY -->
+        <div class="p-4 md:p-6 lg:p-8 space-y-6 max-w-[1600px] mx-auto w-full">
 
-            {{-- WELCOME BANNER --}}
-            <div class="bg-blue-50 rounded-xl p-4 md:p-6 flex items-center justify-between gap-4">
-                <div>
-                    <p class="text-blue-500 font-medium mb-1">Selamat Datang,</p>
-                    <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-2">Master Admin</h2>
-                    <p class="text-gray-500 text-xs md:text-sm leading-relaxed">
-                        Sistem Informasi Monitoring dan Evaluasi Keterbukaan Informasi Publik<br>
-                        Dinas Komunikasi dan Informatika Kabupaten Banyumas
-                    </p>
-                </div>
-                <div class="hidden sm:block shrink-0">
-                    <svg class="w-20 h-20 md:w-24 md:h-24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="4" y="20" width="24" height="36" rx="2" fill="#93c5fd"/>
-                        <rect x="10" y="8" width="36" height="48" rx="2" fill="#3b82f6"/>
-                        <rect x="14" y="28" width="6" height="6" rx="1" fill="#bfdbfe"/>
-                        <rect x="24" y="28" width="6" height="6" rx="1" fill="#bfdbfe"/>
-                        <rect x="34" y="28" width="6" height="6" rx="1" fill="#bfdbfe"/>
-                        <rect x="14" y="38" width="6" height="6" rx="1" fill="#bfdbfe"/>
-                        <rect x="24" y="38" width="6" height="6" rx="1" fill="#bfdbfe"/>
-                        <rect x="20" y="48" width="16" height="8" rx="1" fill="#1d4ed8"/>
-                        <ellipse cx="50" cy="14" rx="8" ry="5" fill="#bfdbfe"/>
-                        <ellipse cx="44" cy="16" rx="6" ry="4" fill="#dbeafe"/>
-                        <ellipse cx="56" cy="16" rx="5" ry="4" fill="#dbeafe"/>
-                    </svg>
+            <!-- WELCOME BANNER (VERSI RAMPING & COMPACT) -->
+            <div class="relative overflow-hidden rounded-xl bg-gradient-to-r from-blue-50/90 via-sky-50/70 to-indigo-50/40 border border-blue-100/70 px-5 py-3.5 shadow-sm">
+                <div class="flex items-center justify-between relative z-10 gap-4">
+                    <div class="space-y-0.5">
+                        <div class="flex items-center gap-2">
+                            <span class="text-blue-600 font-semibold text-xs tracking-wide">Selamat Datang,</span>
+                            <span class="text-base md:text-lg font-extrabold text-slate-900">Admin IKP</span>
+                        </div>
+                        <p class="text-slate-500 text-xs leading-normal">
+                            Sistem Informasi Monitoring & Evaluasi Keterbukaan Informasi Publik · Dinkominfo Kab. Banyumas
+                        </p>
+                    </div>
+
+                    <!-- Gedung Skyline Versi Mini & Elegan -->
+                    <div class="hidden sm:flex shrink-0 items-center justify-center">
+                        <svg class="w-14 h-14 md:w-16 md:h-16 drop-shadow-sm opacity-90" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M78 28C78 24.6863 80.6863 22 84 22C84.8 22 85.5 22.15 86.2 22.45C87.3 19.8 89.9 18 93 18C97.4183 18 101 21.5817 101 26C101 26.5 100.95 27 100.85 27.5C102.7 28.3 104 30.2 104 32.5C104 35.5376 101.538 38 98.5 38H84C80.6863 38 78 35.3137 78 32V28Z" fill="#dbeafe"/>
+                            <path d="M12 40C12 36.6863 14.6863 34 18 34C19.2 34 20.3 34.35 21.2 35C22.4 32.5 25 31 28 31C32.4183 31 36 34.5817 36 39C36 39.5 35.95 40 35.85 40.5C37.7 41.3 39 43.2 39 45.5C39 48.5376 36.5376 51 33.5 51H18C14.6863 51 12 48.3137 12 45V40Z" fill="#e0f2fe"/>
+                            <path d="M16 42C16 39.7909 17.7909 38 20 38H44C46.2091 38 48 39.7909 48 42V104H16V42Z" fill="#1e3a5f"/>
+                            <rect x="22" y="46" width="6" height="6" rx="1.5" fill="#93c5fd"/>
+                            <rect x="34" y="46" width="6" height="6" rx="1.5" fill="#93c5fd"/>
+                            <rect x="22" y="58" width="6" height="6" rx="1.5" fill="#93c5fd"/>
+                            <rect x="34" y="58" width="6" height="6" rx="1.5" fill="#93c5fd"/>
+                            <rect x="22" y="70" width="6" height="6" rx="1.5" fill="#93c5fd"/>
+                            <rect x="34" y="70" width="6" height="6" rx="1.5" fill="#93c5fd"/>
+                            <rect x="22" y="82" width="6" height="6" rx="1.5" fill="#93c5fd"/>
+                            <rect x="34" y="82" width="6" height="6" rx="1.5" fill="#93c5fd"/>
+                            <path d="M42 30C42 27.7909 43.7909 26 46 26H72C74.2091 26 76 27.7909 76 30V104H42V30Z" fill="#2563eb"/>
+                            <rect x="48" y="34" width="6" height="6" rx="1.5" fill="#bfdbfe"/>
+                            <rect x="60" y="34" width="6" height="6" rx="1.5" fill="#bfdbfe"/>
+                            <rect x="48" y="46" width="6" height="6" rx="1.5" fill="#bfdbfe"/>
+                            <rect x="60" y="46" width="6" height="6" rx="1.5" fill="#bfdbfe"/>
+                            <rect x="48" y="58" width="6" height="6" rx="1.5" fill="#bfdbfe"/>
+                            <rect x="60" y="58" width="6" height="6" rx="1.5" fill="#bfdbfe"/>
+                            <rect x="48" y="70" width="6" height="6" rx="1.5" fill="#bfdbfe"/>
+                            <rect x="60" y="70" width="6" height="6" rx="1.5" fill="#bfdbfe"/>
+                            <rect x="48" y="82" width="6" height="6" rx="1.5" fill="#bfdbfe"/>
+                            <rect x="60" y="82" width="6" height="6" rx="1.5" fill="#bfdbfe"/>
+                            <path d="M72 20C72 17.7909 73.7909 16 76 16H98C100.209 16 102 17.7909 102 20V104H72V20Z" fill="#3b82f6"/>
+                            <line x1="87" y1="6" x2="87" y2="16" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/>
+                            <circle cx="87" cy="5" r="2" fill="#ef4444"/>
+                            <rect x="78" y="24" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="89" y="24" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="78" y="36" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="89" y="36" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="78" y="48" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="89" y="48" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="78" y="60" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="89" y="60" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="78" y="72" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="89" y="72" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="78" y="84" width="5" height="5" rx="1" fill="#dbeafe"/>
+                            <rect x="89" y="84" width="5" height="5" rx="1" fill="#dbeafe"/>
+                        </svg>
+                    </div>
                 </div>
             </div>
 
-            {{-- STAT CARDS --}}
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-                <div class="bg-white rounded-xl p-4 md:p-5 shadow-sm border border-gray-100">
-                    <div class="flex items-center gap-2 md:gap-3 mb-2 md:mb-3">
-                        <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <!-- 4 STAT CARDS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+                <div class="bg-white rounded-2xl p-5 shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 hover:shadow-md transition-all duration-200">
+                    <div class="flex items-center gap-3.5 mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/>
                             </svg>
                         </div>
-                        <span class="text-xs md:text-sm text-gray-500 font-medium">Total OPD</span>
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total OPD</span>
                     </div>
-                    <p class="text-3xl md:text-4xl font-bold text-gray-800">{{ $totalOpd }}</p>
+                    <p class="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight pl-1">{{ $totalOpd }}</p>
                 </div>
 
-                <div class="bg-white rounded-xl p-4 md:p-5 shadow-sm border border-gray-100">
-                    <div class="flex items-center gap-2 md:gap-3 mb-2 md:mb-3">
-                        <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="bg-white rounded-2xl p-5 shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 hover:shadow-md transition-all duration-200">
+                    <div class="flex items-center gap-3.5 mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </div>
-                        <span class="text-xs md:text-sm text-gray-500 font-medium">Berkas Approved</span>
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sudah Dinilai</span>
                     </div>
-                    <p class="text-3xl md:text-4xl font-bold text-gray-800">{{ $approvedSubmissionsCount }}</p>
+                    <div class="flex items-baseline gap-2 pl-1">
+                        <p class="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">{{ $approvedSubmissionsCount }}</p>
+                        @if(isset($totalOpd) && $totalOpd > 0)
+                            <span class="text-xs font-bold text-emerald-600">({{ round(($approvedSubmissionsCount / $totalOpd) * 100) }}%)</span>
+                        @else
+                            <span class="text-xs font-bold text-emerald-600">(0%)</span>
+                        @endif
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-xl p-4 md:p-5 shadow-sm border border-gray-100">
-                    <div class="flex items-center gap-2 md:gap-3 mb-2 md:mb-3">
-                        <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <div class="bg-white rounded-2xl p-5 shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 hover:shadow-md transition-all duration-200">
+                    <div class="flex items-center gap-3.5 mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                             </svg>
                         </div>
-                        <span class="text-xs md:text-sm text-gray-500 font-medium">Menunggu Review</span>
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Belum Dinilai</span>
                     </div>
-                    <p class="text-3xl md:text-4xl font-bold text-gray-800">{{ $pendingSubmissionsCount }}</p>
+                    <div class="flex items-baseline gap-2 pl-1">
+                        <p class="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">{{ $pendingSubmissionsCount }}</p>
+                        @if(isset($totalOpd) && $totalOpd > 0)
+                            <span class="text-xs font-bold text-amber-500">({{ round(($pendingSubmissionsCount / $totalOpd) * 100) }}%)</span>
+                        @else
+                            <span class="text-xs font-bold text-amber-500">(0%)</span>
+                        @endif
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-xl p-4 md:p-5 shadow-sm border border-gray-100">
-                    <div class="flex items-center gap-2 md:gap-3 mb-2 md:mb-3">
-                        <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/>
+                <div class="bg-white rounded-2xl p-5 shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 hover:shadow-md transition-all duration-200">
+                    <div class="flex items-center gap-3.5 mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                             </svg>
                         </div>
-                        <span class="text-xs md:text-sm text-gray-500 font-medium">Total Kategori</span>
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kepatuhan</span>
                     </div>
-                    <p class="text-3xl md:text-4xl font-bold text-gray-800">{{ $totalCategories }}</p>
-                </div>
-            </div>
-
-            {{-- GRAFIK & RINGKASAN ROW --}}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-
-                {{-- Grafik Kepatuhan OPD --}}
-                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6">
-                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
-                        <h3 class="font-bold text-gray-800 shrink-0">Grafik Kepatuhan OPD</h3>
-                        <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-green-500 inline-block shrink-0"></span>Lengkap</span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-yellow-400 inline-block shrink-0"></span>Belum Lengkap</span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block shrink-0"></span>Tidak Ada</span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-gray-300 inline-block shrink-0"></span>Tidak Relevan</span>
-                        </div>
-                    </div>
-                    <div class="flex items-end justify-around gap-4 h-48 pt-4">
-                        <div class="flex flex-col items-center gap-1 flex-1">
-                            <div class="flex items-end gap-1 h-36 w-full justify-center">
-                                <div class="w-4 bg-green-500 rounded-t" style="height:80%"></div>
-                                <div class="w-4 bg-yellow-400 rounded-t" style="height:55%"></div>
-                                <div class="w-4 bg-red-500 rounded-t" style="height:38%"></div>
-                                <div class="w-4 bg-gray-300 rounded-t" style="height:18%"></div>
-                            </div>
-                            <span class="text-xs text-gray-500 text-center leading-tight">Informasi<br>Berkala</span>
-                        </div>
-                        <div class="flex flex-col items-center gap-1 flex-1">
-                            <div class="flex items-end gap-1 h-36 w-full justify-center">
-                                <div class="w-4 bg-green-500 rounded-t" style="height:72%"></div>
-                                <div class="w-4 bg-yellow-400 rounded-t" style="height:60%"></div>
-                                <div class="w-4 bg-red-500 rounded-t" style="height:42%"></div>
-                                <div class="w-4 bg-gray-300 rounded-t" style="height:22%"></div>
-                            </div>
-                            <span class="text-xs text-gray-500 text-center leading-tight">Informasi<br>Serta Merta</span>
-                        </div>
-                        <div class="flex flex-col items-center gap-1 flex-1">
-                            <div class="flex items-end gap-1 h-36 w-full justify-center">
-                                <div class="w-4 bg-green-500 rounded-t" style="height:90%"></div>
-                                <div class="w-4 bg-yellow-400 rounded-t" style="height:62%"></div>
-                                <div class="w-4 bg-red-500 rounded-t" style="height:40%"></div>
-                                <div class="w-4 bg-gray-300 rounded-t" style="height:15%"></div>
-                            </div>
-                            <span class="text-xs text-gray-500 text-center leading-tight">Informasi<br>Setiap Saat</span>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Rekap Status & Ringkasan Per Kategori --}}
-                <div class="space-y-3 md:space-y-4">
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-5">
-                        <h3 class="font-bold text-gray-800 mb-3">Rekap Status Penilaian</h3>
-                        <div class="flex items-center gap-4 md:gap-6">
-                            <div class="shrink-0">
-                                <svg viewBox="0 0 100 100" class="w-20 h-20 md:w-24 md:h-24 -rotate-90">
-                                    <circle cx="50" cy="50" r="38" fill="none" stroke="#22c55e" stroke-width="18"
-                                        stroke-dasharray="143 96" stroke-dashoffset="0"/>
-                                    <circle cx="50" cy="50" r="38" fill="none" stroke="#facc15" stroke-width="18"
-                                        stroke-dasharray="60 179" stroke-dashoffset="-143"/>
-                                    <circle cx="50" cy="50" r="38" fill="none" stroke="#ef4444" stroke-width="18"
-                                        stroke-dasharray="24 215" stroke-dashoffset="-203"/>
-                                    <circle cx="50" cy="50" r="38" fill="none" stroke="#d1d5db" stroke-width="18"
-                                        stroke-dasharray="12 227" stroke-dashoffset="-227"/>
-                                </svg>
-                            </div>
-                            <div class="space-y-1.5 text-sm">
-                                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-green-500 shrink-0"></span><span class="text-gray-600">Lengkap</span></div>
-                                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-yellow-400 shrink-0"></span><span class="text-gray-600">Belum Lengkap</span></div>
-                                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500 shrink-0"></span><span class="text-gray-600">Tidak Ada</span></div>
-                                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-300 shrink-0"></span><span class="text-gray-600">Tidak Relevan</span></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-5">
-                        <h3 class="font-bold text-gray-800 mb-3">Ringkasan Per Kategori</h3>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="w-3 h-3 rounded-full bg-green-500 shrink-0"></span>
-                                    <span class="text-sm text-gray-700 truncate">Informasi Berkala</span>
-                                </div>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <span class="text-xs md:text-sm font-medium text-green-600">10 / 30 (33,33%)</span>
-                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                                </div>
-                            </div>
-                            <div class="border-t border-gray-100"></div>
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="w-3 h-3 rounded-full bg-yellow-400 shrink-0"></span>
-                                    <span class="text-sm text-gray-700 truncate">Informasi Serta Merta</span>
-                                </div>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <span class="text-xs md:text-sm font-medium text-yellow-600">5 / 3 (16,67%)</span>
-                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                                </div>
-                            </div>
-                            <div class="border-t border-gray-100"></div>
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="w-3 h-3 rounded-full bg-green-500 shrink-0"></span>
-                                    <span class="text-sm text-gray-700 truncate">Informasi Setiap Saat</span>
-                                </div>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <span class="text-xs md:text-sm font-medium text-green-600">15 / 30 (50%)</span>
-                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="flex items-baseline gap-2.5 pl-1">
+                        @php
+                            $rate = ($totalOpd > 0) ? round(($approvedSubmissionsCount / $totalOpd) * 100) : 0;
+                        @endphp
+                        <p class="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">{{ $rate }}%</p>
+                        <span class="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-600">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+                            </svg>
+                            5%
+                        </span>
                     </div>
                 </div>
             </div>
 
-            {{-- RANKING + AKTIVITAS TERBARU --}}
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+            <!-- GRAFIK KEPATUHAN OPD -->
+            <div class="bg-white rounded-2xl shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 p-5 md:p-7">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-slate-900 tracking-tight">Grafik Kepatuhan OPD</h3>
+                </div>
 
-                {{-- Ranking Kepatuhan OPD (2/3 lebar) --}}
-                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                    <div class="px-4 md:px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                        <h3 class="font-bold text-gray-800">Ranking Kepatuhan OPD</h3>
-                        <a href="{{ route('admin.opds.index') }}"
-                           class="text-sm text-blue-600 hover:text-blue-700 font-medium shrink-0">Lihat Semua</a>
+                <div class="relative w-full h-64 md:h-72">
+                    <canvas id="kepatuhanChart"></canvas>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-6 mt-4 pt-3 border-t border-slate-50 text-xs font-medium text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-[#facc15] ring-2 ring-[#facc15]/30"></span>
+                        <span>Informasi Berkala</span>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-[#0d9488] ring-2 ring-[#0d9488]/30"></span>
+                        <span>Informasi Serta Merta</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-[#ea580c] ring-2 ring-[#ea580c]/30"></span>
+                        <span>Informasi Setiap Saat</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW: RANKING OPD & AKTIVITAS -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
+                <!-- Ranking Table -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 overflow-hidden flex flex-col">
+                    <div class="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 text-sm md:text-base tracking-tight">Ranking Kepatuhan OPD</h3>
+                        <a href="{{ route('admin.opds.index') }}" class="text-xs text-blue-600 hover:text-blue-700 font-semibold transition-colors">Lihat Semua</a>
+                    </div>
+                    
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-xs md:text-sm text-left">
                             <thead>
-                                <tr class="bg-gray-50 text-gray-500 uppercase text-xs tracking-wide">
-                                    <th class="px-4 md:px-6 py-3 text-left font-semibold">No</th>
-                                    <th class="px-4 md:px-6 py-3 text-left font-semibold">Nama OPD</th>
-                                    <th class="px-4 md:px-6 py-3 text-left font-semibold hidden sm:table-cell">Kode</th>
-                                    <th class="px-4 md:px-6 py-3 text-left font-semibold">Total Skor</th>
-                                    <th class="px-4 md:px-6 py-3 text-left font-semibold hidden sm:table-cell">Status</th>
+                                <tr class="bg-slate-50/75 text-slate-500 font-semibold border-b border-slate-100">
+                                    <th class="px-5 py-3 w-12 text-center">No</th>
+                                    <th class="px-4 py-3">Nama OPD</th>
+                                    <th class="px-4 py-3 text-center">Presentase</th>
+                                    <th class="px-5 py-3 text-center">Status</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-slate-100/80">
                                 @forelse($topOpds as $index => $item)
-                                    @php $score = $item->total_score; @endphp
-                                    <tr class="hover:bg-gray-50 transition-colors">
-                                        <td class="px-4 md:px-6 py-4 text-gray-500">{{ $index + 1 }}</td>
-                                        <td class="px-4 md:px-6 py-4 font-medium text-gray-800">{{ $item->nama_opd }}</td>
-                                        <td class="px-4 md:px-6 py-4 text-gray-500 hidden sm:table-cell">{{ $item->kode_opd }}</td>
-                                        <td class="px-4 md:px-6 py-4">
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-16 md:w-24 bg-gray-100 rounded-full h-2 shrink-0">
-                                                    <div class="h-2 rounded-full {{ $score >= 80 ? 'bg-green-500' : ($score >= 60 ? 'bg-yellow-400' : 'bg-red-500') }}"
-                                                         style="width: {{ min($score, 100) }}%"></div>
-                                                </div>
-                                                <span class="font-semibold text-gray-700 text-xs whitespace-nowrap">{{ $score }}%</span>
-                                            </div>
-                                        </td>
-                                        <td class="px-4 md:px-6 py-4 hidden sm:table-cell">
-                                            @if($score >= 80)
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Sangat Baik</span>
-                                            @elseif($score >= 60)
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">Cukup</span>
+                                    @php $score = $item->total_score ?? 0; @endphp
+                                    <tr class="hover:bg-slate-50/70 transition-colors">
+                                        <td class="px-5 py-3 text-center text-slate-500 font-medium">{{ $index + 1 }}</td>
+                                        <td class="px-4 py-3 font-semibold text-slate-800">{{ $item->nama_opd }}</td>
+                                        <td class="px-4 py-3 text-center">
+                                            @if($score >= 90)
+                                                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">{{ $score }}%</span>
+                                            @elseif($score >= 80)
+                                                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-700">{{ $score }}%</span>
+                                            @elseif($score >= 70)
+                                                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">{{ $score }}%</span>
                                             @else
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">Kurang</span>
+                                                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">{{ $score }}%</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-5 py-3 text-center">
+                                            @if($score >= 90)
+                                                <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Sangat Baik</span>
+                                            @elseif($score >= 80)
+                                                <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-semibold bg-teal-100 text-teal-800">Baik</span>
+                                            @elseif($score >= 70)
+                                                <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Cukup</span>
+                                            @else
+                                                <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">Kurang</span>
                                             @endif
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="px-6 py-12 text-center text-gray-400">
-                                            <svg class="w-10 h-10 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
-                                            </svg>
-                                            Belum ada data nilai.
-                                        </td>
+                                        <td colspan="4" class="px-6 py-10 text-center text-slate-400">Belum ada data nilai.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -414,83 +326,211 @@
                     </div>
                 </div>
 
-                {{-- Aktivitas Terbaru (1/3 lebar) --}}
-                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-                    <div class="px-4 py-4 border-b border-gray-100 flex items-center justify-between">
-                        <h3 class="font-bold text-gray-800 text-sm">Aktivitas Terbaru</h3>
-                        <a href="#" class="text-xs text-blue-600 hover:text-blue-700 font-medium">Lihat Semua</a>
+                <!-- Aktivitas Terbaru -->
+                <div class="lg:col-span-5 bg-white rounded-2xl shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4.5 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 text-sm md:text-base tracking-tight">Aktivitas Terbaru</h3>
+                        <a href="#" class="text-xs text-blue-600 hover:text-blue-700 font-semibold transition-colors">Lihat Semua</a>
                     </div>
-                    <div class="divide-y divide-gray-50 flex-1">
-                        {{--
-                            Ganti bagian ini dengan @foreach($recentActivities as $activity)
-                            dan sesuaikan dengan model aktivitas kamu.
-                            Contoh item hardcoded di bawah ini bisa dijadikan referensi tampilan.
-                        --}}
-                        <div class="px-4 py-2.5 flex items-start gap-3 hover:bg-gray-50 transition-colors">
-                            <div class="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                                <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+
+                    <div class="divide-y divide-slate-100/80 p-2 flex-1">
+                        <div class="p-3 flex items-center justify-between hover:bg-slate-50/80 rounded-xl transition-colors">
+                            <div class="flex items-center gap-3 min-w-0 pr-3">
+                                <div class="w-8 h-8 rounded-lg bg-[#1e3a5f] text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-800 truncate">Penilaian OPD Dinas Kominfo diperbarui</p>
+                                    <p class="text-[11px] text-blue-500 font-medium">Oleh Admin PPID</p>
+                                </div>
                             </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-xs font-medium text-gray-800 leading-snug">Penilaian OPD Dinas Kominfo diperbarui</p>
-                                <p class="text-xs text-gray-400 mt-0.5">Oleh Admin PPID · 08:30</p>
-                            </div>
+                            <span class="text-xs font-semibold text-blue-600 shrink-0">08.30</span>
                         </div>
-                        <div class="px-4 py-2.5 flex items-start gap-3 hover:bg-gray-50 transition-colors">
-                            <div class="w-7 h-7 rounded-full bg-green-100 flex items-center justify-center shrink-0 mt-0.5">
-                                <svg class="w-3.5 h-3.5 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+
+                        <div class="p-3 flex items-center justify-between hover:bg-slate-50/80 rounded-xl transition-colors">
+                            <div class="flex items-center gap-3 min-w-0 pr-3">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-800 truncate">OPD Dinas Pendidikan ditambahkan</p>
+                                    <p class="text-[11px] text-blue-500 font-medium">Oleh Admin PPID</p>
+                                </div>
                             </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-xs font-medium text-gray-800 leading-snug">OPD Dinas Pendidikan ditambahkan</p>
-                                <p class="text-xs text-gray-400 mt-0.5">Oleh Admin PPID · 09:00</p>
-                            </div>
+                            <span class="text-xs font-semibold text-blue-600 shrink-0">09.00</span>
                         </div>
-                        <div class="px-4 py-2.5 flex items-start gap-3 hover:bg-gray-50 transition-colors">
-                            <div class="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                                <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+
+                        <div class="p-3 flex items-center justify-between hover:bg-slate-50/80 rounded-xl transition-colors">
+                            <div class="flex items-center gap-3 min-w-0 pr-3">
+                                <div class="w-8 h-8 rounded-lg bg-[#1e3a5f] text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-800 truncate">Penilaian OPD Dinas Kesehatan diperbarui</p>
+                                    <p class="text-[11px] text-blue-500 font-medium">Oleh Admin PPID</p>
+                                </div>
                             </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-xs font-medium text-gray-800 leading-snug">Penilaian OPD Dinas Kesehatan diperbarui</p>
-                                <p class="text-xs text-gray-400 mt-0.5">Oleh Admin PPID · 10:15</p>
-                            </div>
+                            <span class="text-xs font-semibold text-blue-600 shrink-0">10.15</span>
                         </div>
-                        <div class="px-4 py-2.5 flex items-start gap-3 hover:bg-gray-50 transition-colors">
-                            <div class="w-7 h-7 rounded-full bg-red-100 flex items-center justify-center shrink-0 mt-0.5">
-                                <svg class="w-3.5 h-3.5 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+
+                        <div class="p-3 flex items-center justify-between hover:bg-slate-50/80 rounded-xl transition-colors">
+                            <div class="flex items-center gap-3 min-w-0 pr-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-800 truncate">OPD Dinas Perhubungan dihapus</p>
+                                    <p class="text-[11px] text-blue-500 font-medium">Oleh Admin PPID</p>
+                                </div>
                             </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-xs font-medium text-gray-800 leading-snug">OPD Dinas Perhubungan dihapus</p>
-                                <p class="text-xs text-gray-400 mt-0.5">Oleh Admin PPID · 10:40</p>
-                            </div>
+                            <span class="text-xs font-semibold text-blue-600 shrink-0">10.40</span>
                         </div>
-                        <div class="px-4 py-2.5 flex items-start gap-3 hover:bg-gray-50 transition-colors">
-                            <div class="w-7 h-7 rounded-full bg-green-100 flex items-center justify-center shrink-0 mt-0.5">
-                                <svg class="w-3.5 h-3.5 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+
+                        <div class="p-3 flex items-center justify-between hover:bg-slate-50/80 rounded-xl transition-colors">
+                            <div class="flex items-center gap-3 min-w-0 pr-3">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-800 truncate">OPD Badan Kesbangpol ditambahkan</p>
+                                    <p class="text-[11px] text-blue-500 font-medium">Oleh Admin PPID</p>
+                                </div>
                             </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-xs font-medium text-gray-800 leading-snug">OPD Badan Kesbangpol ditambahkan</p>
-                                <p class="text-xs text-gray-400 mt-0.5">Oleh Admin PPID · 11:37</p>
-                            </div>
+                            <span class="text-xs font-semibold text-blue-600 shrink-0">11.37</span>
                         </div>
                     </div>
                 </div>
-
-            </div>{{-- end ranking+aktivitas --}}
+            </div>
 
         </div>
     </main>
 </div>
-
+<!-- SCRIPTS (DATA REAL + SUPPORT SPA LIVEWIRE & SIDEBAR) -->
 <script>
+    // 1. Fungsi Buka/Tutup Sidebar Mobile
     function openSidebar() {
-        document.getElementById('sidebar').classList.add('open');
-        document.getElementById('sidebar-overlay').classList.remove('hidden');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        if (sidebar) sidebar.classList.add('open');
+        if (overlay) overlay.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
     }
+    
     function closeSidebar() {
-        document.getElementById('sidebar').classList.remove('open');
-        document.getElementById('sidebar-overlay').classList.add('hidden');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        if (sidebar) sidebar.classList.remove('open');
+        if (overlay) overlay.classList.add('hidden');
         document.body.style.overflow = '';
     }
+
+    // 2. Inisialisasi Grafik Chart.js (Anti-Bentrokan SPA)
+    let kepatuhanChartInstance = null;
+
+    function renderKepatuhanChart() {
+        const canvas = document.getElementById('kepatuhanChart');
+        // Kalau elemen canvas tidak ditemukan di halaman ini, stop (biar gak error di halaman lain)
+        if (!canvas) return;
+
+        // Hancurkan chart lama jika ada sebelum render yang baru
+        if (kepatuhanChartInstance) {
+            kepatuhanChartInstance.destroy();
+        }
+
+        const ctx = canvas.getContext('2d');
+        
+        const chartLabels = {!! json_encode($chartMonths ?? []) !!};
+        const dataBerkala = {!! json_encode($chartBerkala ?? []) !!};
+        const dataSertaMerta = {!! json_encode($chartSertaMerta ?? []) !!};
+        const dataSetiapSaat = {!! json_encode($chartSetiapSaat ?? []) !!};
+
+        kepatuhanChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartLabels,
+                datasets: [
+                    {
+                        label: 'Informasi Berkala',
+                        data: dataBerkala,
+                        borderColor: '#facc15',
+                        backgroundColor: '#facc15',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#facc15',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 1.5,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.2
+                    },
+                    {
+                        label: 'Informasi Serta Merta',
+                        data: dataSertaMerta,
+                        borderColor: '#0d9488',
+                        backgroundColor: '#0d9488',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#0d9488',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 1.5,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.2
+                    },
+                    {
+                        label: 'Informasi Setiap Saat',
+                        data: dataSetiapSaat,
+                        borderColor: '#ea580c',
+                        backgroundColor: '#ea580c',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#ea580c',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 1.5,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1e293b',
+                        padding: 10,
+                        titleFont: { size: 12, weight: 'bold', family: 'Plus Jakarta Sans' },
+                        bodyFont: { size: 12, family: 'Plus Jakarta Sans' },
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.dataset.label}: ${context.parsed.y}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#64748b' }
+                    },
+                    y: {
+                        min: 0,
+                        ticks: {
+                            stepSize: 20,
+                            font: { family: 'Plus Jakarta Sans', size: 11, weight: 'bold' },
+                            color: '#334155'
+                        },
+                        grid: { color: '#f1f5f9' },
+                        border: { dash: [4, 4] }
+                    }
+                }
+            }
+        });
+    }
+
+    // 3. Jalankan event saat pindah halaman SPA Livewire
+    document.addEventListener("livewire:navigated", renderKepatuhanChart);
+    // Jalankan juga saat pertama kali refresh biasa (F5)
+    document.addEventListener("DOMContentLoaded", renderKepatuhanChart);
 </script>
 </body>
 </html>
