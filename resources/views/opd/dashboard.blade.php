@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="overflow-x-hidden h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -28,13 +28,17 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
         #sb { transition: transform 0.28s cubic-bezier(.4, 0, .2, 1); }
         @media (min-width: 1024px) {
             #sb { position: fixed !important; transform: none !important; }
         }
     </style>
 </head>
-<body class="bg-[#f8fafc] text-slate-800 font-sans antialiased min-h-screen">
+<body class="bg-[#f8fafc] text-slate-800 font-sans antialiased min-h-full overflow-x-hidden w-full">
 
 @php
     $p = fn($n, $t) => $t > 0 ? round($n / $t * 100, 2) : 0;
@@ -123,21 +127,21 @@
 </aside>
 
 <!-- MAIN CONTENT WRAPPER -->
-<div class="min-w-0 lg:pl-64 flex flex-col min-h-screen">
+<div class="min-w-0 lg:pl-64 flex flex-col min-h-screen overflow-x-hidden w-full">
     
     <!-- TOPBAR -->
-    <header class="bg-white border-b border-slate-200/80 px-4 md:px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-20 shadow-xs">
-        <div class="flex items-center gap-3">
-            <button id="burger" type="button" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100" onclick="openSb()">
+    <header class="bg-white border-b border-slate-200/80 px-4 md:px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-20 shadow-xs max-w-full">
+        <div class="flex items-center gap-3 min-w-0">
+            <button id="burger" type="button" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 shrink-0" onclick="openSb()">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
-            <div>
-                <h1 id="ttl" class="text-base md:text-lg font-bold text-slate-900 leading-tight">Dashboard OPD</h1>
-                <p id="sub" class="hidden text-xs text-slate-500">Lengkapi penilaian dan bukti fisik indikator</p>
+            <div class="min-w-0">
+                <h1 id="ttl" class="text-base md:text-lg font-bold text-slate-900 leading-tight truncate">Dashboard OPD</h1>
+                <p id="sub" class="hidden text-xs text-slate-500 truncate">Lengkapi penilaian dan bukti fisik indikator</p>
             </div>
         </div>
 
-        <div class="flex items-center gap-3 relative">
+        <div class="flex items-center gap-3 relative shrink-0">
             <button id="bell" type="button" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Notifikasi">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                 @if(isset($unreadCount) && $unreadCount > 0)
@@ -145,16 +149,16 @@
                 @endif
             </button>
 
-            <div class="text-right hidden sm:block">
-                <p class="text-xs font-semibold text-slate-800 leading-none">{{ $opd->nama_opd }}</p>
+            <div class="text-right hidden sm:block max-w-[220px]">
+                <p class="text-xs font-semibold text-slate-800 leading-none truncate">{{ $opd->nama_opd }}</p>
                 <p class="text-[10px] text-slate-400 mt-0.5">Admin Instansi</p>
             </div>
-            <div class="w-9 h-9 rounded-full bg-[#1c2a38] text-white flex items-center justify-center font-bold text-xs shadow-sm ring-2 ring-slate-100">
+            <div class="w-9 h-9 rounded-full bg-[#1c2a38] text-white flex items-center justify-center font-bold text-xs shadow-sm ring-2 ring-slate-100 shrink-0">
                 OPD
             </div>
 
             <!-- Popup Dropdown Notifikasi -->
-            <div id="pengumuman-notifikasi" class="absolute right-0 top-12 z-50 hidden w-[min(92vw,440px)] rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+            <div id="pengumuman-notifikasi" class="absolute right-0 top-12 z-50 hidden w-[min(92vw,400px)] rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
                 <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 bg-slate-50/70">
                     <h3 class="font-bold text-xs md:text-sm text-slate-900">Notifikasi & Feedback</h3>
                     @if($unreadCount > 0)
@@ -205,7 +209,7 @@
         </div>
     </header>
 
-    <main class="flex-1 p-4 md:p-8 space-y-6 w-full">
+    <main class="flex-1 p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto overflow-x-hidden">
         <!-- Flash Alerts -->
         @if(session('success'))
             <div class="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs md:text-sm rounded-xl flex items-center gap-2.5 shadow-2xs">
@@ -221,25 +225,8 @@
         @endif
 
         <!-- ==================== VIEW 1: DASHBOARD ==================== -->
-        <div id="v-dashboard" class="space-y-6">
+        <div id="v-dashboard" class="space-y-6 w-full">
             
-            <!-- WELCOME HERO BANNER -->
-            <section class="bg-gradient-to-r from-[#1c2a38] via-[#233547] to-[#1c2a38] rounded-2xl p-5 md:p-6 text-white shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30 uppercase tracking-wider mb-1">
-                        Monitoring & Evaluasi
-                    </span>
-                    <h2 class="text-lg md:text-xl font-extrabold text-white">Selamat Datang, {{ $opd->nama_opd }}</h2>
-                    <p class="text-xs text-slate-300 mt-1 max-w-xl">
-                        Sistem Monitoring dan Evaluasi Keterbukaan Informasi Publik Kab. Banyumas. Lengkapi berkas penilaian sebelum tenggat waktu.
-                    </p>
-                </div>
-                <button type="button" onclick="view('penilaian')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl shadow-sm transition-all shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                    Buka Form Penilaian
-                </button>
-            </section>
-
             <!-- 4 STAT CARDS -->
             <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
@@ -264,38 +251,39 @@
                 </div>
             </section>
 
-            <!-- GRAFIK KEPATUHAN LINE CHART (BERSIH TANPA DUPLIKAT) -->
-            <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+            <!-- GRAFIK KEPATUHAN LINE CHART (ANTI BOCOR & ANTI TUMPANG TINDIH) -->
+            <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4 overflow-hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">Grafik Kepatuhan Informasi Publik</h3>
-                        <p class="text-xs text-slate-500">Tren kelengkapan berkas fisik per kategori informasi</p>
+                        <p class="text-xs text-slate-500">Arahkan kursor pada titik grafik untuk rincian indikator</p>
                     </div>
-                    <div class="flex items-center gap-3.5 text-xs font-semibold">
+                    <div class="flex items-center gap-3 text-xs font-semibold">
                         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Lengkap</span>
-                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Belum Lengkap</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Belum</span>
                         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Tidak Ada</span>
                     </div>
                 </div>
 
-                <div class="relative h-64 w-full">
+                <!-- Canvas Wrapper Terkunci -->
+                <div class="relative h-64 w-full overflow-hidden">
                     <canvas id="opdKepatuhanChart"></canvas>
                 </div>
             </section>
 
             <!-- DUA KOLOM: RINGKASAN & DONUT -->
-            <section class="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-                    <h3 class="text-sm font-bold text-slate-900 mb-3">Ringkasan Per Kategori</h3>
-                    <ul class="space-y-2.5 text-xs">
+            <section class="grid gap-5 lg:grid-cols-[1fr_320px]">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs min-w-0">
+                    <h3 class="text-sm font-bold text-slate-900 mb-2.5">Ringkasan Per Kategori</h3>
+                    <ul class="space-y-2 text-xs">
                         @foreach($catStats as $cs)
-                            <li class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 border border-slate-100 transition-colors">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <span class="w-2.5 h-2.5 rounded-full {{ $cs['p'] >= 50 ? 'bg-emerald-500' : 'bg-amber-400' }}"></span>
-                                    <span class="font-semibold text-slate-800 truncate">{{ $cs['cat']->name }}</span>
+                            <li class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 border border-slate-100 transition-colors gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-2 h-2 rounded-full shrink-0 {{ $cs['p'] >= 50 ? 'bg-emerald-500' : 'bg-amber-400' }}"></span>
+                                    <span class="font-semibold text-slate-800 truncate max-w-[220px]" title="{{ $cs['cat']->name }}">{{ $cs['cat']->name }}</span>
                                 </div>
-                                <div class="flex items-center gap-3 shrink-0">
-                                    <span class="font-bold text-slate-700">{{ $cs['l'] }}/{{ $cs['t'] }} ({{ number_format($cs['p'], 1) }}%)</span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="font-bold text-slate-700 whitespace-nowrap">{{ $cs['l'] }}/{{ $cs['t'] }} ({{ number_format($cs['p'], 1) }}%)</span>
                                     <button type="button" data-goto="{{ $cs['cat']->id }}" class="p-1 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50" title="Buka Kategori">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                                     </button>
@@ -308,8 +296,8 @@
                 <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
                     <h3 class="text-sm font-bold text-slate-900 mb-2">Rekap Status Penilaian</h3>
                     <div class="flex items-center justify-around gap-4 py-2">
-                        <div class="relative h-36 w-36 rounded-full shadow-inner" style="background: conic-gradient(#10b981 0 {{ $dA }}%, #f59e0b {{ $dA }}% {{ $dB }}%, #f43f5e {{ $dB }}% 100%)">
-                            <div class="absolute inset-[24%] rounded-full bg-white flex flex-col items-center justify-center">
+                        <div class="relative h-44 w-44 rounded-full shadow-inner shrink-0" style="background: conic-gradient(#10b981 0 {{ $dA }}%, #f59e0b {{ $dA }}% {{ $dB }}%, #f43f5e {{ $dB }}% 100%)">
+                            <div class="absolute inset-[22%] rounded-full bg-white flex flex-col items-center justify-center">
                                 <span class="text-xs font-bold text-slate-400">Skor</span>
                                 <span class="text-base font-extrabold text-slate-800">{{ $myScore }}%</span>
                             </div>
@@ -328,7 +316,7 @@
             <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h3 class="text-sm font-bold text-slate-900">Pengumuman Resmi Dinkominfo</h3>
-                    <span class="text-[11px] text-slate-400">Informasi & Instruksi Terbaru</span>
+                    <span class="text-[11px] text-slate-400">Instruksi Terbaru</span>
                 </div>
                 <div class="space-y-2.5">
                     @forelse($announcements as $ann)
@@ -350,7 +338,7 @@
                 <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100">
                     <h3 class="text-sm font-bold text-slate-900">Leaderboard 10 Besar Kepatuhan OPD</h3>
                 </div>
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto max-w-full">
                     <table class="w-full text-left text-xs md:text-sm">
                         <thead>
                             <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-100">
@@ -391,7 +379,7 @@
         </div>
 
         <!-- ==================== VIEW 2: FORM PENILAIAN ==================== -->
-        <div id="v-penilaian" class="hidden space-y-6">
+        <div id="v-penilaian" class="hidden space-y-6 w-full">
             
             <!-- HEADER INFO OPD & PROGRESS PENILAIAN -->
             <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
@@ -399,12 +387,12 @@
                     <div class="flex items-center gap-3.5 min-w-0">
                         <img src="{{ asset('images/logo-pemda.png') }}" alt="Logo" class="w-12 h-12 rounded-full object-contain shrink-0 border border-slate-200 p-0.5">
                         <div class="min-w-0">
-                            <h3 class="text-base font-bold text-slate-900">{{ $opd->nama_opd }}</h3>
+                            <h3 class="text-base font-bold text-slate-900 truncate">{{ $opd->nama_opd }}</h3>
                             <p class="text-xs text-slate-500">Kode OPD: <span class="font-semibold text-slate-700">{{ $opd->kode_opd }}</span></p>
                             <div class="flex items-center gap-3 text-xs text-blue-600 mt-0.5 flex-wrap">
-                                @if(!empty($opd->website))<a href="{{ $opd->website }}" target="_blank" class="hover:underline">{{ $opd->website }}</a>@endif
+                                @if(!empty($opd->website))<a href="{{ $opd->website }}" target="_blank" class="hover:underline truncate max-w-[200px]">{{ $opd->website }}</a>@endif
                                 @if(!empty($opd->telepon))<span class="text-slate-500">{{ $opd->telepon }}</span>@endif
-                                @if(!empty($opd->email))<span class="text-slate-500">{{ $opd->email }}</span>@endif
+                                @if(!empty($opd->email))<span class="text-slate-500 truncate max-w-[200px]">{{ $opd->email }}</span>@endif
                             </div>
                         </div>
                     </div>
@@ -429,9 +417,9 @@
             </section>
 
             <!-- TABS KATEGORI & TABEL PENILAIAN -->
-            <section class="space-y-0">
+            <section class="space-y-0 w-full overflow-hidden">
                 <!-- Tab Buttons Navigation -->
-                <div class="flex items-center gap-1 overflow-x-auto pb-1 border-b border-slate-200">
+                <div class="flex items-center gap-1 overflow-x-auto pb-1 border-b border-slate-200 max-w-full">
                     @foreach($tabs as $i => $cs)
                         <button type="button" data-tab="{{ $cs['cat']->id }}" 
                                 class="tab-btn px-4 py-2 rounded-t-xl text-xs font-semibold whitespace-nowrap transition-colors {{ $i === 0 ? 'bg-white text-blue-600 border-t border-x border-slate-200 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100' }}">
@@ -441,7 +429,7 @@
                 </div>
 
                 <!-- Tab Panels Container -->
-                <div class="bg-white rounded-b-2xl rounded-tr-2xl border border-slate-200/80 shadow-xs p-4 md:p-5">
+                <div class="bg-white rounded-b-2xl rounded-tr-2xl border border-slate-200/80 shadow-xs p-4 md:p-5 overflow-hidden">
                     @forelse($tabs as $i => $cs)
                         @php $cat = $cs['cat']; @endphp
                         <div data-panel="{{ $cat->id }}" class="tab-panel {{ $i === 0 ? '' : 'hidden' }} space-y-4">
@@ -460,7 +448,7 @@
 
                             @if(strcasecmp(trim($cat->name), 'Berita') === 0)
                                 <!-- TABEL POSTINGAN BERITA -->
-                                <div class="overflow-x-auto">
+                                <div class="overflow-x-auto max-w-full">
                                     <table class="w-full text-left text-xs md:text-sm">
                                         <thead>
                                             <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-100">
@@ -527,7 +515,7 @@
 
                             @else
                                 <!-- TABEL INDIKATOR PENILAIAN BIASA -->
-                                <div class="overflow-x-auto">
+                                <div class="overflow-x-auto max-w-full">
                                     <table class="w-full text-left text-xs md:text-sm">
                                         <thead>
                                             <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-100">
@@ -543,7 +531,6 @@
                                                 @php
                                                     $sub  = $ind->submissions->first();
                                                     $lock = $sub && $sub->status === 'approved';
-                                                    $rejected = $sub && $sub->status === 'rejected';
                                                 @endphp
                                                 <tr class="hover:bg-slate-50/70 transition-colors align-top">
                                                     <td class="px-3.5 py-2.5 text-center text-slate-400 font-semibold">{{ $idx + 1 }}</td>
@@ -563,7 +550,7 @@
                                                                    class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 {{ $lock ? 'bg-slate-100 text-slate-600' : 'bg-white' }}"
                                                                    required>
                                                             @if(!empty($sub->link_url))
-                                                                <a href="{{ $sub->link_url }}" target="_blank" class="p-1 text-slate-400 hover:text-blue-600" title="Buka Link">
+                                                                <a href="{{ $sub->link_url }}" target="_blank" class="p-1 text-slate-400 hover:text-blue-600 shrink-0" title="Buka Link">
                                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                                                 </a>
                                                             @endif
@@ -651,7 +638,7 @@
         window.scrollTo(0, 0);
 
         if (v === 'dashboard') {
-            setTimeout(initOpdChart, 100);
+            setTimeout(initOpdChart, 50);
         }
     }
 
@@ -688,7 +675,7 @@
         });
     }
 
-    // Inisialisasi Line Chart Persis Admin IKP
+    // LINE CHART RAPI (ANTI OVERFLOW & ANTI TUMPANG TINDIH)
     let opdChartInstance = null;
 
     function initOpdChart() {
@@ -701,11 +688,22 @@
 
         const ctx = canvas.getContext('2d');
 
-        const labels = [
+        // 1. Data Asli Kategori Lengkap
+        const rawCategories = [
             @foreach($catStats as $cs)
-                "{{ $cs['cat']->name }}",
+                "{{ addslashes($cs['cat']->name) }}",
             @endforeach
         ];
+
+        // 2. Pemangkasan Nama Bersih untuk Tampilan X-Axis (Biar Gak Nabrak/Molor ke Kanan)
+        const displayLabels = rawCategories.map(name => {
+            let clean = name.replace(/^Informasi\s+(yang\s+berkaitan\s+dengan|mengenai|tentang)\s+/i, '');
+            clean = clean.replace(/^Laporan\s+Tata\s+Cara\s+/i, '');
+            if (clean.length > 18) {
+                return clean.substring(0, 16) + '…';
+            }
+            return clean;
+        });
 
         const dataLengkap = [
             @foreach($catStats as $cs)
@@ -728,7 +726,7 @@
         opdChartInstance = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: labels,
+                labels: displayLabels,
                 datasets: [
                     {
                         label: 'Lengkap',
@@ -785,6 +783,11 @@
                         titleFont: { size: 12, weight: 'bold', family: 'Plus Jakarta Sans' },
                         bodyFont: { size: 12, family: 'Plus Jakarta Sans' },
                         callbacks: {
+                            // Munculkan nama lengkap resmi kategori saat di-hover kursor
+                            title: function(tooltipItems) {
+                                const idx = tooltipItems[0].dataIndex;
+                                return rawCategories[idx] || tooltipItems[0].label;
+                            },
                             label: function(context) {
                                 return ` ${context.dataset.label}: ${context.parsed.y} Indikator`;
                             }
@@ -794,7 +797,13 @@
                 scales: {
                     x: {
                         grid: { display: false },
-                        ticks: { font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' }, color: '#475569' }
+                        ticks: {
+                            font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' },
+                            color: '#64748b',
+                            maxRotation: 20,
+                            minRotation: 0,
+                            autoSkip: false
+                        }
                     },
                     y: {
                         beginAtZero: true,
