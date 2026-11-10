@@ -12,13 +12,8 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::latest()->get();
+        $categories = Category::with('indicators')->latest()->get();
         return view('admin.categories.index', compact('categories'));
-    }
-
-    public function create()
-    {
-        return view('admin.categories.create');
     }
 
     public function store(Request $request)
@@ -26,32 +21,31 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name'        => 'required|string|max:255',
             'description' => 'nullable|string',
-            'weight'      => 'required|numeric|min:0|max:100',
-            'is_scored'   => 'required|boolean',
-            'deadline'    => 'required|date',
         ]);
 
-        $category = Category::create($validated);
+        $category = Category::create([
+            'name'        => $validated['name'],
+            'description' => $validated['description'] ?? null,
+            'weight'      => 0.00,
+            'is_scored'   => true,
+            'deadline'    => now()->addMonths(2),
+            'is_active'   => true,
+        ]);
 
-        // Kirim notifikasi ke seluruh akun OPD
+        // Notifikasi ke seluruh OPD bahwa ada kategori instrumen baru
         $opdUsers = User::where('role', 'opd')->get();
         foreach ($opdUsers as $user) {
             Notification::create([
                 'user_id' => $user->id,
-                'title'   => 'Kategori Penilaian Baru: ' . $category->name,
-                'message' => 'Kategori baru telah ditambahkan dengan bobot ' . $category->weight . '%. Silakan periksa indikator dan kelengkapan bukti.',
+                'title'   => 'Kategori Instrumen Baru: ' . $category->name,
+                'message' => 'Kategori penilaian baru telah ditambahkan. Silakan tinjau berkas indikator yang dibutuhkan.',
                 'url'     => route('opd.dashboard'),
                 'is_read' => false,
             ]);
         }
 
         return redirect()->route('admin.categories.index')
-            ->with('success', 'Kategori penilaian berhasil ditambahkan dan dinotifikasikan ke seluruh OPD.');
-    }
-
-    public function edit(Category $category)
-    {
-        return view('admin.categories.edit', compact('category'));
+            ->with('success', "Kategori '{$category->name}' berhasil dibuat.");
     }
 
     public function update(Request $request, Category $category)
@@ -59,23 +53,20 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name'        => 'required|string|max:255',
             'description' => 'nullable|string',
-            'weight'      => 'required|numeric|min:0|max:100',
-            'is_scored'   => 'required|boolean',
-            'deadline'    => 'required|date',
-            'is_active'   => 'required|boolean',
         ]);
 
         $category->update($validated);
 
         return redirect()->route('admin.categories.index')
-            ->with('success', 'Kategori penilaian berhasil diperbarui.');
+            ->with('success', "Kategori '{$category->name}' berhasil diperbarui.");
     }
 
     public function destroy(Category $category)
     {
+        $nama = $category->name;
         $category->delete();
 
         return redirect()->route('admin.categories.index')
-            ->with('success', 'Kategori berhasil dihapus.');
+            ->with('success', "Kategori '{$nama}' beserta indikatornya berhasil dihapus.");
     }
 }

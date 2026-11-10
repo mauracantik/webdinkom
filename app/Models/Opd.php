@@ -36,21 +36,16 @@ class Opd extends Model
         return $this->hasMany(ComplianceNotification::class);
     }
 
-    /**
-     * Menghitung total skor dari kategori berbobot yang sudah disetujui (Approved)
-     */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(OpdPost::class);
+    }
+
     public function getTotalScoreAttribute(): float
     {
         return (float) $this->submissions()
-            ->where('status', 'approved')
-            ->whereHas('category', function ($query) {
-                $query->where('is_scored', true)->where('is_active', true);
-            })
-            ->join('categories', 'submissions.category_id', '=', 'categories.id')
-            ->sum('categories.weight');
+            ->where('submissions.status', 'approved')
+            ->join('indicators', 'submissions.indicator_id', '=', 'indicators.id')
+            ->sum('indicators.weight');
     }
-    public function posts()
-{
-    return $this->hasMany(OpdPost::class);
-}
 }

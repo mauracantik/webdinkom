@@ -12,11 +12,9 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->text('description')->nullable();
-            // Bobot nilai dalam persen (misal: 25.50)
-            $table->decimal('weight', 5, 2)->default(0.00);
-            // Menentukan apakah kategori ini menyumbang skor peringkat atau hanya kelengkapan berkas
+            $table->decimal('weight', 5, 2)->default(0.00)->nullable();
             $table->boolean('is_scored')->default(true);
-            $table->dateTime('deadline');
+            $table->dateTime('deadline')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
