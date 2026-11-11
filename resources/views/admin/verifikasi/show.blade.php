@@ -184,12 +184,12 @@
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100">
-                                        @foreach ($items as $sub)
+                                        @foreach ($items as $sub) 
                                             <tr class="hover:bg-slate-50/70 transition-colors align-top">
                                                 
                                                 <!-- Indikator -->
                                                 <td class="px-4 py-3.5">
-                                                    <p class="font-semibold text-slate-800 text-xs md:text-sm leading-snug">{{ $sub->indicator->title ?? '-' }}</p>
+                                                    <p class="font-semibold text-slate-800 text-xs md:text-sm leading-snug">{{ $sub->indicator->name ?? '-' }}</p>
                                                     
                                                     <!-- Info Tambahan di Mobile -->
                                                     <div class="sm:hidden mt-1.5 space-y-1">
