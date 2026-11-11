@@ -505,7 +505,7 @@
                                                 </td>
                                                 <td class="px-3.5 py-2.5 text-center">
                                                     <form id="f-post" action="{{ route('opd.posts.store') }}" method="POST" class="hidden">@csrf</form>
-                                                    <button type="submit" form="f-post" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-2xs">Kirim (+5)</button>
+                                                    <button type="button" onclick="submitPost(this)" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-2xs">Kirim (+5)</button>
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -559,7 +559,7 @@
                                                         @unless($lock)
                                                             <input type="hidden" name="notes_opd" form="f{{ $ind->id }}" value="{{ $sub->notes_opd ?? '' }}">
                                                             <div class="mt-1.5">
-                                                                <button type="submit" form="f{{ $ind->id }}" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-2xs">
+                                                                <button type="button" onclick="submitIndikator('{{ $ind->id }}', this)" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-2xs">
                                                                     {{ $sub ? 'Update Berkas' : 'Kirim Berkas' }}
                                                                 </button>
                                                             </div>
@@ -673,6 +673,97 @@
                 notifPopup.classList.add('hidden');
             }
         });
+    }
+
+    // AJAX Submit Indikator — stay di halaman penilaian tanpa redirect ke dashboard
+    async function submitIndikator(indId, btn) {
+        const form = document.getElementById('f' + indId);
+        if (!form) return;
+
+        const linkInput = btn.closest('tr').querySelector('[name="link_url"]');
+
+        if (!linkInput || !linkInput.value.trim()) {
+            showNotificationToast('Validasi Gagal', 'Tautan bukti fisik tidak boleh kosong.');
+            return;
+        }
+
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan…';
+
+        const formData = new FormData(form);
+        formData.set('link_url', linkInput.value.trim());
+
+        try {
+            const res = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+
+            if (res.ok || res.redirected) {
+                // Update badge status di kolom Status pada baris yang sama
+                const row = btn.closest('tr');
+                if (row) {
+                    const statusCell = row.querySelector('td:nth-child(4)');
+                    if (statusCell) {
+                        statusCell.innerHTML = '<span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Belum Lengkap</span>';
+                    }
+                }
+                btn.textContent = 'Update Berkas';
+                showNotificationToast('Berkas Terkirim', 'Berkas berhasil dikirim. Menunggu verifikasi.');
+            } else {
+                throw new Error('Gagal menyimpan');
+            }
+        } catch (err) {
+            showNotificationToast('Gagal', 'Terjadi kesalahan. Silakan coba lagi.');
+            btn.textContent = originalText;
+        }
+
+        btn.disabled = false;
+    }
+
+    // AJAX Submit Postingan Berita — reload ke tab Berita, bukan ke Dashboard
+    async function submitPost(btn) {
+        const form = document.getElementById('f-post');
+        const titleInput = document.getElementById('title');
+        const urlInput = document.getElementById('url');
+        const platformInput = document.getElementById('platform');
+
+        if (!titleInput.value.trim() || !urlInput.value.trim()) {
+            showNotificationToast('Validasi Gagal', 'Judul dan URL postingan wajib diisi.');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan…';
+
+        const formData = new FormData(form);
+        formData.set('title', titleInput.value.trim());
+        formData.set('url', urlInput.value.trim());
+        formData.set('platform', platformInput.value);
+
+        try {
+            const res = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+
+            if (res.ok || res.redirected) {
+                // Simpan tab aktif agar setelah reload kembali ke tab Berita
+                const beritaTab = [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.trim() === 'Berita');
+                if (beritaTab) sessionStorage.setItem('activeTab', beritaTab.dataset.tab);
+                sessionStorage.setItem('activeView', 'penilaian');
+                window.location.reload();
+            } else {
+                throw new Error('Gagal');
+            }
+        } catch (err) {
+            showNotificationToast('Gagal', 'Gagal menambah postingan. Silakan coba lagi.');
+            btn.disabled = false;
+            btn.textContent = 'Kirim (+5)';
+        }
     }
 
     // LINE CHART RAPI (ANTI OVERFLOW & ANTI TUMPANG TINDIH)
@@ -845,8 +936,20 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
+        // Restore view & tab jika ada yang disimpan di sessionStorage (misal setelah submit berita)
+        const savedView = sessionStorage.getItem('activeView');
+        const savedTab  = sessionStorage.getItem('activeTab');
+        sessionStorage.removeItem('activeView');
+        sessionStorage.removeItem('activeTab');
+
+        if (savedView === 'penilaian') {
+            view('penilaian');
+            if (savedTab) tab(savedTab);
+        } else {
+            view(location.hash === '#penilaian' ? 'penilaian' : 'dashboard');
+        }
+
         initOpdChart();
-        view(location.hash === '#penilaian' ? 'penilaian' : 'dashboard');
     });
 
     document.addEventListener("livewire:navigated", function () {
