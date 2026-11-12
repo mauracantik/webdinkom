@@ -242,31 +242,22 @@
                 </div>
             </div>
 
-            <!-- GRAFIK KEPATUHAN OPD -->
-            <div class="bg-white rounded-2xl shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 p-5 md:p-7">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-bold text-slate-900 tracking-tight">Grafik Kepatuhan OPD</h3>
-                </div>
+           <!-- GRAFIK KEPATUHAN OPD PER KATEGORI -->
+<div class="bg-white rounded-2xl shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 p-5 md:p-7">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+        <div>
+            <h3 class="text-base font-bold text-slate-900 tracking-tight">Persentase Kepatuhan OPD per Kategori</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Rata-rata capaian seluruh OPD pada setiap kategori instrumen penilaian.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 self-start sm:self-center">
+            Skala 0% – 100%
+        </span>
+    </div>
 
-                <div class="relative w-full h-64 md:h-72">
-                    <canvas id="kepatuhanChart"></canvas>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-center gap-6 mt-4 pt-3 border-t border-slate-50 text-xs font-medium text-slate-600">
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-[#facc15] ring-2 ring-[#facc15]/30"></span>
-                        <span>Informasi Berkala</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-[#0d9488] ring-2 ring-[#0d9488]/30"></span>
-                        <span>Informasi Serta Merta</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full bg-[#ea580c] ring-2 ring-[#ea580c]/30"></span>
-                        <span>Informasi Setiap Saat</span>
-                    </div>
-                </div>
-            </div>
+    <div class="relative w-full h-72 md:h-80">
+        <canvas id="kepatuhanChart"></canvas>
+    </div>
+</div>
 
             <!-- ROW: RANKING OPD & AKTIVITAS -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">

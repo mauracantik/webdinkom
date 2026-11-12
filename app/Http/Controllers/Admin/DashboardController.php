@@ -6,19 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Opd;
 use App\Models\Submission;
-use Carbon\Carbon; // <-- Ditambahkan untuk membaca nama bulan (Januari - Juli)
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        // 1. Statistik Kartu Atas (KODE ASLI LU, TIDAK DIUBAH SAMA SEKALI)
+        // 1. Statistik Kartu Atas
         $totalOpd = Opd::count();
         $totalCategories = Category::count();
         $pendingSubmissionsCount = Submission::where('status', 'pending')->count();
         $approvedSubmissionsCount = Submission::where('status', 'approved')->count();
 
-        // 2. Top 5 Kepatuhan OPD (KODE ASLI LU, TIDAK DIUBAH SAMA SEKALI)
+        // 2. Top 5 Kepatuhan OPD
         $topOpds = Opd::with([
             'submissions' => function ($q) {
                 $q->where('status', 'approved')
@@ -27,7 +26,6 @@ class DashboardController extends Controller
             }
         ])->get()
             ->map(function ($opd) {
-                // Jumlahkan bobot indikator yang disetujui
                 $score = $opd->submissions->sum(fn($sub) => (float) ($sub->indicator?->weight ?? 0));
 
                 return (object) [
@@ -41,63 +39,48 @@ class DashboardController extends Controller
             ->take(5)
             ->values();
 
-        // 3. (BARU) DATA REAL GRAFIK KEPATUHAN 7 BULAN TERAKHIR
-        $chartMonths = [];
-        $chartBerkala = [];
-        $chartSertaMerta = [];
-        $chartSetiapSaat = [];
+        // 3. DATA GRAFIK: PERSENTASE KEPATUHAN SELURUH OPD PER KATEGORI
+        $categories = Category::with('indicators')->get();
+        $chartCategoryLabels = [];
+        $chartCategoryPercentages = [];
 
-        // Loop 7 bulan terakhir (misal: Januari s/d Juli)
-        for ($i = 6; $i >= 0; $i--) {
-            $targetDate = Carbon::now()->subMonths($i);
-            $chartMonths[] = $targetDate->translatedFormat('F'); // Contoh: "Januari", "Februari"
+        foreach ($categories as $category) {
+            $chartCategoryLabels[] = $category->name;
 
-            $year = $targetDate->year;
-            $month = $targetDate->month;
+            // Total bobot maksimal kategori ini untuk 1 OPD (misal: 30 poin)
+            $categoryWeight = (float) $category->indicators->sum('weight');
+            
+            // Plafon maksimal jika SELURUH OPD lolos 100% di kategori ini
+            $maxPossibleScoreAllOpd = $categoryWeight * $totalOpd;
 
-            // Ambil submission approved pada bulan & tahun tersebut
-            $monthlySubmissions = Submission::where('status', 'approved')
-                ->whereNotNull('indicator_id')
-                ->whereYear('created_at', $year)
-                ->whereMonth('created_at', $month)
-                ->with(['indicator.category'])
-                ->get();
+            if ($maxPossibleScoreAllOpd > 0) {
+                // Ambil seluruh ID indikator yang berada di bawah kategori ini
+                $indicatorIds = $category->indicators->pluck('id');
 
-            // Hitung total bobot indikator per kategori di bulan ini
-            // Kategori 1: Berkala
-            $berkalaSum = $monthlySubmissions->filter(function ($sub) {
-                $catName = $sub->indicator?->category?->nama_kategori ?? $sub->indicator?->category?->name ?? '';
-                return str_contains(strtolower($catName), 'berkala');
-            })->sum(fn($sub) => (float) ($sub->indicator?->weight ?? 0));
+                // Hitung total poin yang sudah didapat seluruh OPD (status approved) di kategori ini
+                $actualScoreAllOpd = (float) Submission::where('status', 'approved')
+                    ->whereIn('indicator_id', $indicatorIds)
+                    ->with('indicator')
+                    ->get()
+                    ->sum(fn($sub) => (float) ($sub->indicator?->weight ?? 0));
 
-            // Kategori 2: Serta Merta
-            $sertaMertaSum = $monthlySubmissions->filter(function ($sub) {
-                $catName = $sub->indicator?->category?->nama_kategori ?? $sub->indicator?->category?->name ?? '';
-                return str_contains(strtolower($catName), 'serta merta');
-            })->sum(fn($sub) => (float) ($sub->indicator?->weight ?? 0));
+                // Konversi ke Persentase (0 - 100%)
+                $percentage = round(($actualScoreAllOpd / $maxPossibleScoreAllOpd) * 100, 1);
+            } else {
+                $percentage = 0;
+            }
 
-            // Kategori 3: Setiap Saat
-            $setiapSaatSum = $monthlySubmissions->filter(function ($sub) {
-                $catName = $sub->indicator?->category?->nama_kategori ?? $sub->indicator?->category?->name ?? '';
-                return str_contains(strtolower($catName), 'setiap saat');
-            })->sum(fn($sub) => (float) ($sub->indicator?->weight ?? 0));
-
-            $chartBerkala[] = round($berkalaSum, 1);
-            $chartSertaMerta[] = round($sertaMertaSum, 1);
-            $chartSetiapSaat[] = round($setiapSaatSum, 1);
+            $chartCategoryPercentages[] = $percentage;
         }
 
-        // Return view dengan menyertakan variabel grafik
         return view('admin.dashboard', compact(
             'totalOpd',
             'totalCategories',
             'pendingSubmissionsCount',
             'approvedSubmissionsCount',
             'topOpds',
-            'chartMonths',
-            'chartBerkala',
-            'chartSertaMerta',
-            'chartSetiapSaat'
+            'chartCategoryLabels',
+            'chartCategoryPercentages'
         ));
     }
 }
