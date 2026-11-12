@@ -889,7 +889,7 @@
                     x: {
                         title: {
                             display: true,
-                            text: 'Nama Indikator',
+                            text: 'Nama Kategori',
                             font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
                             color: '#64748b',
                             padding: { top: 8 }
