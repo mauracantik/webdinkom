@@ -172,108 +172,115 @@
             </div>
 
             {{-- LIST KATEGORI & INDIKATOR --}}
-            <div class="space-y-4">
-                @forelse($categories as $category)
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                        {{-- Header Kategori --}}
-                        <div class="p-4 md:p-5 bg-slate-50 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                            <div class="flex items-start md:items-center gap-3">
-                                <span class="px-2.5 py-1 text-xs font-bold rounded bg-slate-800 text-white font-mono">
-                                    {{ $category->indicators->count() }} Indikator
-                                </span>
-                                <div>
-                                    <h3 class="text-base font-bold text-gray-800">{{ $category->name }}</h3>
-                                    <p class="text-xs text-gray-500 mt-0.5">{{ $category->description ?? 'Tidak ada deskripsi' }}</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 self-end md:self-center">
-                                <span class="text-xs bg-slate-200 text-slate-700 px-2.5 py-1 rounded font-semibold font-mono">
-                                    Subtotal: {{ number_format($category->indicators->sum('weight'), 1) }} Poin
-                                </span>
-                                <button type="button" 
-                                        onclick="openIndicatorModal({{ $category->id }}, '{{ addslashes($category->name) }}')"
-                                        class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors shadow-sm">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                                    Tambah Indikator
-                                </button>
-                                <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" onsubmit="return confirm('Hapus kategori ini beserta seluruh indikatornya?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 rounded transition-colors" title="Hapus Kategori">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
+<div class="space-y-4">
+    @forelse($categories as $category)
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
 
-                        {{-- Tabel Indikator --}}
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-sm">
-                                <thead>
-                                    <tr class="text-gray-400 uppercase text-[11px] tracking-wider border-b border-gray-50">
-                                        <th class="px-5 py-3 text-left font-semibold w-12">No</th>
-                                        <th class="px-5 py-3 text-left font-semibold">Nama Indikator Instrumen</th>
-                                        <th class="px-5 py-3 text-left font-semibold hidden md:table-cell">Keterangan / Berkas Wajib</th>
-                                        <th class="px-5 py-3 text-center font-semibold w-32">Bobot Poin</th>
-                                        <th class="px-5 py-3 text-center font-semibold w-28">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-gray-50">
-                                    @forelse($category->indicators as $idx => $indicator)
-                                        <tr class="hover:bg-gray-50/70 transition-colors">
-                                            <td class="px-5 py-3 text-gray-400 font-mono text-xs">{{ $idx + 1 }}</td>
-                                            <td class="px-5 py-3 font-medium text-gray-800">
-                                                {{ $indicator->name }}
-                                                <div class="md:hidden text-xs text-gray-400 mt-0.5">{{ $indicator->description ?? '-' }}</div>
-                                            </td>
-                                            <td class="px-5 py-3 text-xs text-gray-500 hidden md:table-cell">
-                                                {{ $indicator->description ?? '-' }}
-                                            </td>
-                                            <td class="px-5 py-3 text-center">
-                                                <span class="inline-block px-2.5 py-1 text-xs font-bold font-mono rounded bg-blue-50 text-blue-700 border border-blue-200">
-                                                    {{ number_format($indicator->weight, 1) }} Poin
-                                                </span>
-                                            </td>
-                                            <td class="px-5 py-3 text-center">
-                                                <div class="flex items-center justify-center gap-1.5">
-                                                    {{-- TOMBOL EDIT INDIKATOR & BOBOT --}}
-                                                    <button type="button"
-                                                            onclick="openEditIndicatorModal({{ $category->id }}, {{ $indicator->id }}, '{{ addslashes($indicator->name) }}', '{{ addslashes($indicator->description ?? '') }}', {{ $indicator->weight }})"
-                                                            class="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors" title="Edit Indikator & Bobot">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                                        </svg>
-                                                    </button>
-                                                    {{-- TOMBOL HAPUS INDIKATOR --}}
-                                                    <form action="{{ route('admin.categories.indicators.destroy', [$category->id, $indicator->id]) }}" method="POST" onsubmit="return confirm('Hapus indikator ini?');">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 rounded transition-colors" title="Hapus Indikator">
-                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                                            </svg>
-                                                        </button>
-                                                    </form>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="5" class="px-5 py-6 text-center text-xs text-gray-400 italic">
-                                                Belum ada indikator pada kategori ini.
-                                            </td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
+            {{-- Header Kategori (klik untuk toggle) --}}
+            <div class="p-4 md:p-5 bg-slate-50 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer select-none"
+                 onclick="toggleCategory(this)">
+                <div class="flex items-start md:items-center gap-3">
+                    <span class="px-2.5 py-1 text-xs font-bold rounded bg-slate-800 text-white font-mono shrink-0">
+                        {{ $category->indicators->count() }} Indikator
+                    </span>
+                    <div>
+                        <h3 class="text-base font-bold text-gray-800">{{ $category->name }}</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $category->description ?? 'Tidak ada deskripsi' }}</p>
                     </div>
-                @empty
-                    <div class="bg-white rounded-xl p-12 text-center text-gray-400 text-sm border border-gray-100 shadow-sm">
-                        Belum ada kategori penilaian. Klik tombol "Tambah Kategori" di atas untuk memulai.
-                    </div>
-                @endforelse
+                </div>
+                <div class="flex items-center gap-2 self-end md:self-center">
+                    <span class="text-xs bg-slate-200 text-slate-700 px-2.5 py-1 rounded font-semibold font-mono">
+                        Subtotal: {{ number_format($category->indicators->sum('weight'), 1) }} Poin
+                    </span>
+                    <button type="button"
+                            onclick="event.stopPropagation(); openIndicatorModal({{ $category->id }}, '{{ addslashes($category->name) }}')"
+                            class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        Tambah Indikator
+                    </button>
+                    <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST"
+                          onsubmit="return confirm('Hapus kategori ini beserta seluruh indikatornya?');"
+                          onclick="event.stopPropagation()">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 rounded transition-colors" title="Hapus Kategori">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </form>
+                    {{-- Chevron toggle --}}
+                    <svg class="cat-chevron w-5 h-5 text-gray-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
             </div>
+
+            {{-- Tabel Indikator (tersembunyi by default) --}}
+            <div class="cat-body hidden overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-gray-400 uppercase text-[11px] tracking-wider border-b border-gray-50">
+                            <th class="px-5 py-3 text-left font-semibold w-12">No</th>
+                            <th class="px-5 py-3 text-left font-semibold">Nama Indikator Instrumen</th>
+                            <th class="px-5 py-3 text-left font-semibold hidden md:table-cell">Keterangan / Berkas Wajib</th>
+                            <th class="px-5 py-3 text-center font-semibold w-32">Bobot Poin</th>
+                            <th class="px-5 py-3 text-center font-semibold w-28">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        @forelse($category->indicators as $idx => $indicator)
+                            <tr class="hover:bg-gray-50/70 transition-colors">
+                                <td class="px-5 py-3 text-gray-400 font-mono text-xs">{{ $idx + 1 }}</td>
+                                <td class="px-5 py-3 font-medium text-gray-800">
+                                    {{ $indicator->name }}
+                                    <div class="md:hidden text-xs text-gray-400 mt-0.5">{{ $indicator->description ?? '-' }}</div>
+                                </td>
+                                <td class="px-5 py-3 text-xs text-gray-500 hidden md:table-cell">
+                                    {{ $indicator->description ?? '-' }}
+                                </td>
+                                <td class="px-5 py-3 text-center">
+                                    <span class="inline-block px-2.5 py-1 text-xs font-bold font-mono rounded bg-blue-50 text-blue-700 border border-blue-200">
+                                        {{ number_format($indicator->weight, 1) }} Poin
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3 text-center">
+                                    <div class="flex items-center justify-center gap-1.5">
+                                        <button type="button"
+                                                onclick="openEditIndicatorModal({{ $category->id }}, {{ $indicator->id }}, '{{ addslashes($indicator->name) }}', '{{ addslashes($indicator->description ?? '') }}', {{ $indicator->weight }})"
+                                                class="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors" title="Edit Indikator & Bobot">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                            </svg>
+                                        </button>
+                                        <form action="{{ route('admin.categories.indicators.destroy', [$category->id, $indicator->id]) }}" method="POST" onsubmit="return confirm('Hapus indikator ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 rounded transition-colors" title="Hapus Indikator">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-5 py-6 text-center text-xs text-gray-400 italic">
+                                    Belum ada indikator pada kategori ini.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    @empty
+        <div class="bg-white rounded-xl p-12 text-center text-gray-400 text-sm border border-gray-100 shadow-sm">
+            Belum ada kategori penilaian. Klik tombol "Tambah Kategori" di atas untuk memulai.
+        </div>
+    @endforelse
+</div>
 
         </div>
     </main>
@@ -421,6 +428,14 @@
     function closeIndicatorModal() {
         document.getElementById('modalIndicator').classList.add('hidden');
     }
+
+    function toggleCategory(header) {
+    const body = header.nextElementSibling;
+    const chevron = header.querySelector('.cat-chevron');
+    const isOpen = !body.classList.contains('hidden');
+    body.classList.toggle('hidden', isOpen);
+    chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
 
     // Modal Edit Indikator
     function openEditIndicatorModal(categoryId, indicatorId, name, description, weight) {
