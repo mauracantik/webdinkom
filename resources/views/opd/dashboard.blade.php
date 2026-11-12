@@ -887,6 +887,13 @@
                 },
                 scales: {
                     x: {
+                        title: {
+                            display: true,
+                            text: 'Nama Indikator',
+                            font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
+                            color: '#64748b',
+                            padding: { top: 8 }
+                        },
                         grid: { display: false },
                         ticks: {
                             font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' },
@@ -897,6 +904,13 @@
                         }
                     },
                     y: {
+                        title: {
+                            display: true,
+                            text: 'Jumlah Indikator',
+                            font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
+                            color: '#64748b',
+                            padding: { bottom: 8 }
+                        },
                         beginAtZero: true,
                         ticks: {
                             stepSize: 2,

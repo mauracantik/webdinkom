@@ -243,21 +243,21 @@
             </div>
 
            <!-- GRAFIK KEPATUHAN OPD PER KATEGORI -->
-<div class="bg-white rounded-2xl shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 p-5 md:p-7">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-        <div>
-            <h3 class="text-base font-bold text-slate-900 tracking-tight">Persentase Kepatuhan OPD per Kategori</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Rata-rata capaian seluruh OPD pada setiap kategori instrumen penilaian.</p>
-        </div>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 self-start sm:self-center">
-            Skala 0% – 100%
-        </span>
-    </div>
+            <div class="bg-white rounded-2xl shadow-[0_2px_10px_rgb(0,0,0,0.03)] border border-slate-100/90 p-5 md:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 tracking-tight">Persentase Kepatuhan OPD per Kategori</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Rata-rata capaian seluruh OPD pada setiap kategori instrumen penilaian.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 self-start sm:self-center">
+                        Skala 0% – 100%
+                    </span>
+                </div>
 
-    <div class="relative w-full h-72 md:h-80">
-        <canvas id="kepatuhanChart"></canvas>
-    </div>
-</div>
+                <div class="relative w-full h-72 md:h-80">
+                    <canvas id="kepatuhanChart"></canvas>
+                </div>
+            </div>
 
             <!-- ROW: RANKING OPD & AKTIVITAS -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
@@ -420,66 +420,41 @@
 
     function renderKepatuhanChart() {
         const canvas = document.getElementById('kepatuhanChart');
-        // Kalau elemen canvas tidak ditemukan di halaman ini, stop (biar gak error di halaman lain)
         if (!canvas) return;
 
-        // Hancurkan chart lama jika ada sebelum render yang baru
         if (kepatuhanChartInstance) {
             kepatuhanChartInstance.destroy();
         }
 
         const ctx = canvas.getContext('2d');
-        
-        const chartLabels = {!! json_encode($chartMonths ?? []) !!};
-        const dataBerkala = {!! json_encode($chartBerkala ?? []) !!};
-        const dataSertaMerta = {!! json_encode($chartSertaMerta ?? []) !!};
-        const dataSetiapSaat = {!! json_encode($chartSetiapSaat ?? []) !!};
+
+        // Data dari controller
+        const chartLabels       = {!! json_encode($chartCategoryLabels ?? []) !!};
+        const chartPercentages  = {!! json_encode($chartCategoryPercentages ?? []) !!};
+
+        // Palet warna per bar (loop kalau lebih dari 6)
+        const palette = ['#2563eb','#0d9488','#f59e0b','#ea580c','#7c3aed','#db2777'];
+        const barColors = chartLabels.map((_, i) => palette[i % palette.length]);
+        const barColorsAlpha = barColors.map(c => c + '26'); // ~15% opacity fill
 
         kepatuhanChartInstance = new Chart(ctx, {
             type: 'line',
             data: {
                 labels: chartLabels,
-                datasets: [
-                    {
-                        label: 'Informasi Berkala',
-                        data: dataBerkala,
-                        borderColor: '#facc15',
-                        backgroundColor: '#facc15',
-                        borderWidth: 2,
-                        pointBackgroundColor: '#facc15',
-                        pointBorderColor: '#ffffff',
-                        pointBorderWidth: 1.5,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
-                        tension: 0.2
-                    },
-                    {
-                        label: 'Informasi Serta Merta',
-                        data: dataSertaMerta,
-                        borderColor: '#0d9488',
-                        backgroundColor: '#0d9488',
-                        borderWidth: 2,
-                        pointBackgroundColor: '#0d9488',
-                        pointBorderColor: '#ffffff',
-                        pointBorderWidth: 1.5,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
-                        tension: 0.2
-                    },
-                    {
-                        label: 'Informasi Setiap Saat',
-                        data: dataSetiapSaat,
-                        borderColor: '#ea580c',
-                        backgroundColor: '#ea580c',
-                        borderWidth: 2,
-                        pointBackgroundColor: '#ea580c',
-                        pointBorderColor: '#ffffff',
-                        pointBorderWidth: 1.5,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
-                        tension: 0.2
-                    }
-                ]
+                datasets: [{
+                    label: 'Kepatuhan (%)',
+                    data: chartPercentages,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: barColors,  // tiap titik warna beda
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    tension: 0.3,
+                    fill: true,
+                }]
             },
             options: {
                 responsive: true,
@@ -488,27 +463,57 @@
                     legend: { display: false },
                     tooltip: {
                         backgroundColor: '#1e293b',
-                        padding: 10,
+                        padding: 12,
+                        cornerRadius: 8,
                         titleFont: { size: 12, weight: 'bold', family: 'Plus Jakarta Sans' },
                         bodyFont: { size: 12, family: 'Plus Jakarta Sans' },
                         callbacks: {
-                            label: function(context) {
-                                return ` ${context.dataset.label}: ${context.parsed.y}`;
+                            label: ctx => ` Kepatuhan: ${ctx.parsed.y}%`,
+                            afterLabel: ctx => {
+                                const val = ctx.parsed.y;
+                                if (val >= 80) return ' ✓ Baik';
+                                if (val >= 60) return ' ~ Cukup';
+                                return ' ✗ Perlu Perhatian';
                             }
                         }
                     }
                 },
                 scales: {
+                    
                     x: {
+                         title: {
+                            display: true,
+                            text: 'Nama Kategori',
+                            font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
+                            color: '#64748b',
+                            padding: { top: 8 }
+                        },
                         grid: { display: false },
-                        ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#64748b' }
+                        ticks: {
+                            font: { family: 'Plus Jakarta Sans', size: 11 },
+                            color: '#64748b',
+                            // Potong label panjang di sumbu X
+                            callback: function(value, index) {
+                                const label = this.getLabelForValue(index);
+                                return label.length > 18 ? label.substring(0, 16) + '…' : label;
+                            }
+                        }
                     },
                     y: {
+                        title: {
+                            display: true,
+                            text: 'Total Point',
+                            font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
+                            color: '#64748b',
+                            padding: { bottom: 8 }
+                        },
                         min: 0,
+                        max: 100,
                         ticks: {
                             stepSize: 20,
                             font: { family: 'Plus Jakarta Sans', size: 11, weight: 'bold' },
-                            color: '#334155'
+                            color: '#334155',
+                            callback: val => val + '%'
                         },
                         grid: { color: '#f1f5f9' },
                         border: { dash: [4, 4] }
