@@ -7,6 +7,7 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Aclonica&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap"
       rel="stylesheet"
+      <link rel="icon" href="{{ asset('favicon.ico') }}">
     />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>

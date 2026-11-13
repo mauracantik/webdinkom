@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Laporan Kepatuhan SIMONEVKOM - {{ $selectedYear }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
     <style>
         @page {
             size: A4 portrait;

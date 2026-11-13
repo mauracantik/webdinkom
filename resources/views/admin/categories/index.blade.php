@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Kategori & Indikator - SIMONEVKOM</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         #sidebar { transition: transform 0.25s cubic-bezier(.4,0,.2,1); }
