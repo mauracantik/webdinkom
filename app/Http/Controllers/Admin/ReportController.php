@@ -5,32 +5,30 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Opd;
-use App\Models\Submission;
+use App\Models\Period;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
-    // Halaman Utama Laporan dengan Filter
+   
     public function index(Request $request)
     {
         $data = $this->getReportData($request);
         return view('admin.reports.index', $data);
     }
 
-    // Cetak PDF (mengikuti filter yang sedang aktif)
     public function printPdf(Request $request)
     {
         $data = $this->getReportData($request);
         return view('admin.reports.print_pdf', $data);
     }
 
-    // Ekspor Excel (mengikuti filter yang sedang aktif)
     public function exportExcel(Request $request)
     {
         $data = $this->getReportData($request);
         $opds = $data['opds'];
 
-        $fileName = 'Laporan_Kepatuhan_' . date('Y-m-d_His') . '.csv';
+        $fileName = 'Laporan_Kepatuhan_' . $data['selectedYear'] . '_' . date('Y-m-d_His') . '.csv';
 
         $headers = [
             "Content-type"        => "text/csv; charset=UTF-8",
@@ -65,33 +63,39 @@ class ReportController extends Controller
 
     private function getReportData(Request $request): array
     {
-        $yearFilter = $request->get('tahun', date('Y'));
+        
+        $listPeriods = Period::orderByDesc('year')->get();
+        $activePeriod = Period::active();
+
+        $yearFilter = $request->get('tahun', $activePeriod?->year ?? date('Y'));
+        $targetPeriod = Period::where('year', $yearFilter)->first();
+        $targetPeriodId = $targetPeriod?->id;
+
         $opdFilter = $request->get('opd_id');
         $categoryFilter = $request->get('category_id');
 
-        // Master dropdown untuk form filter
+       
         $listOpd = Opd::orderBy('nama_opd')->get();
-        $listCategory = Category::where('is_active', true)->get();
+        $listCategory = Category::where('period_id', $targetPeriodId)->get();
 
-        // Query Category aktif + Indikator
-        $categoryQuery = Category::where('is_active', true)->with('indicators');
+        $categoryQuery = Category::where('period_id', $targetPeriodId)->with('indicators');
         if ($categoryFilter) {
             $categoryQuery->where('id', $categoryFilter);
         }
         $categories = $categoryQuery->get();
         $totalActiveIndicators = $categories->sum(fn($c) => $c->indicators->count());
 
-        // Query OPD + filter submissions
         $opdQuery = Opd::query();
         if ($opdFilter) {
             $opdQuery->where('id', $opdFilter);
         }
 
         $opds = $opdQuery->with([
-            'submissions' => function ($q) use ($yearFilter, $categoryFilter) {
+            'submissions' => function ($q) use ($targetPeriodId, $categoryFilter) {
                 $q->where('status', 'approved')
                   ->whereNotNull('indicator_id')
-                  ->when($yearFilter, fn($sq) => $sq->whereYear('created_at', $yearFilter))
+                  // Filter submission yang kategorinya terikat pada periode tahun terpilih
+                  ->whereHas('indicator.category', fn($cq) => $cq->where('period_id', $targetPeriodId))
                   ->when($categoryFilter, fn($sq) => $sq->where('category_id', $categoryFilter))
                   ->with('indicator');
             },
@@ -129,6 +133,7 @@ class ReportController extends Controller
 
         return [
             'opds'                  => $opds,
+            'listPeriods'           => $listPeriods, 
             'listOpd'               => $listOpd,
             'listCategory'          => $listCategory,
             'categories'            => $categories,

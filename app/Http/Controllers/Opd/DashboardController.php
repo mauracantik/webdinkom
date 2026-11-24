@@ -5,9 +5,10 @@ namespace App\Http\Controllers\Opd;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Category;
-use App\Models\Notification; 
+use App\Models\Notification;
 use App\Models\Opd;
 use App\Models\OpdPost;
+use App\Models\Period;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -21,8 +22,13 @@ class DashboardController extends Controller
             abort(403, 'User tidak terasosiasi dengan data OPD.');
         }
 
-        // 1. Ambil seluruh kategori aktif beserta indikator dan submission milik OPD ini
+        // Ambil periode evaluasi yang sedang aktif
+        $activePeriod = Period::active();
+        $activePeriodId = $activePeriod?->id;
+
+        // 1. Ambil seluruh kategori aktif PADA PERIODE AKTIF beserta indikator dan submission milik OPD ini
         $categories = Category::where('is_active', true)
+            ->where('period_id', $activePeriodId)
             ->with([
                 'indicators.submissions' => function ($query) use ($opd) {
                     $query->where('opd_id', $opd->id);
@@ -56,11 +62,12 @@ class DashboardController extends Controller
             ? round(min(100, ($submittedIndicatorsCount / $totalIndicatorsCount) * 100)) 
             : 0;
 
-        // 4. Hitung Leaderboard 10 Besar (Top 10)
+        // 4. Hitung Leaderboard 10 Besar (Top 10) KHUSUS PERIODE AKTIF
         $top10Opds = Opd::with([
-            'submissions' => function ($q) {
+            'submissions' => function ($q) use ($activePeriodId) {
                 $q->where('status', 'approved')
                   ->whereNotNull('indicator_id')
+                  ->whereHas('indicator.category', fn($cq) => $cq->where('period_id', $activePeriodId))
                   ->with('indicator');
             }
         ])->get()
@@ -83,14 +90,14 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-$notifications = Notification::where('user_id', $user->id)
-    ->latest()
-    ->take(15)
-    ->get();
+        $notifications = Notification::where('user_id', $user->id)
+            ->latest()
+            ->take(15)
+            ->get();
 
-$unreadCount = Notification::where('user_id', $user->id)
-    ->where('is_read', false)
-    ->count();
+        $unreadCount = Notification::where('user_id', $user->id)
+            ->where('is_read', false)
+            ->count();
 
         // 6. Data Publikasi Berita / Instagram OPD (5 Poin per Postingan)
         $posts = OpdPost::where('opd_id', $opd->id)->latest()->get();
@@ -98,6 +105,7 @@ $unreadCount = Notification::where('user_id', $user->id)
 
         return view('opd.dashboard', compact(
             'opd',
+            'activePeriod',
             'categories',
             'myScore',
             'progressPercent',

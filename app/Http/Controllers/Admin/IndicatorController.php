@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Indicator;
+use App\Models\Period;
 use Illuminate\Http\Request;
 
 class IndicatorController extends Controller
@@ -20,14 +21,20 @@ class IndicatorController extends Controller
             'weight'      => 'required|numeric|min:0.5|max:100',
         ]);
 
-        // Hitung total akumulasi bobot seluruh indikator secara global di database
-        $globalWeight = (float) Indicator::sum('weight');
+        // Ambil periode milik kategori ini (atau periode aktif sebagai fallback)
+        $periodId = $category->period_id ?? Period::active()?->id;
+
+        // Hitung total akumulasi bobot indikator KHUSUS di periode yang sama
+        $globalWeight = (float) Indicator::whereHas('category', function ($q) use ($periodId) {
+            $q->where('period_id', $periodId);
+        })->sum('weight');
+
         $newTotal = $globalWeight + (float) $request->weight;
 
         if ($newTotal > 100) {
             $sisa = max(0, 100 - $globalWeight);
             return back()->withErrors([
-                'weight' => "Total bobot seluruh indikator melebihi 100%! Kuota sisa poin yang tersedia tinggal {$sisa} poin.",
+                'weight' => "Total bobot seluruh indikator pada periode ini melebihi 100%! Kuota sisa poin yang tersedia tinggal {$sisa} poin.",
             ])->withInput();
         }
 
@@ -53,13 +60,18 @@ class IndicatorController extends Controller
 
         $newWeight = (float) $request->weight;
         $oldWeight = (float) $indicator->weight;
+        $periodId  = $category->period_id ?? Period::active()?->id;
 
-        // Hitung total bobot seluruh indikator KECUALI indikator yang sedang diedit ini
-        $otherGlobalWeight = (float) Indicator::where('id', '!=', $indicator->id)->sum('weight');
+        // Hitung total bobot indikator lain DALAM PERIODE YANG SAMA
+        $otherGlobalWeight = (float) Indicator::where('id', '!=', $indicator->id)
+            ->whereHas('category', function ($q) use ($periodId) {
+                $q->where('period_id', $periodId);
+            })
+            ->sum('weight');
+
         $newTotal = $otherGlobalWeight + $newWeight;
 
         // Validasi batas 100 hanya dicek jika user MENAIKKAN bobot.
-        // Jika menurunkan bobot atau mengubah nama saja, proses langsung diizinkan agar tidak terkunci (deadlock).
         if ($newWeight > $oldWeight && $newTotal > 100) {
             $maksimalBoleh = max(0, 100 - $otherGlobalWeight);
             return back()->withErrors([

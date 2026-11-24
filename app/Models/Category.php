@@ -29,4 +29,9 @@ class Category extends Model
     {
         return $this->hasMany(Submission::class);
     }
+    public function period()
+{
+    return $this->belongsTo(Period::class);
+}
+
 }

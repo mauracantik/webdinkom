@@ -1,12 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Models\News;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HomeController;
 
 // Controller Master Admin
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OpdController;
+use App\Http\Controllers\Admin\PeriodController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\IndicatorController;
 use App\Http\Controllers\Admin\VerificationController;
@@ -20,10 +21,7 @@ use App\Http\Controllers\Opd\SubmissionController as OpdSubmissionController;
 use App\Http\Controllers\Opd\PostController as OpdPostController;
 
 // --- 1. Landing Page Publik ---
-Route::get('/', function () {
-    $newsList = News::where('is_published', true)->latest('published_at')->take(3)->get();
-    return view('welcome', compact('newsList'));
-})->name('landing');
+Route::get('/', [HomeController::class, 'index'])->name('landing');
 
 // --- 2. Autentikasi (Guest & Logout) ---
 Route::middleware('guest')->group(function () {
@@ -36,6 +34,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 // --- 3. Panel Kendali Master Admin ---
 Route::middleware(['auth', 'role:master_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Manajemen Periode Tahun Evaluasi
+    Route::post('/periods', [PeriodController::class, 'store'])->name('periods.store');
+    Route::patch('/periods/{period}/activate', [PeriodController::class, 'activate'])->name('periods.activate');
+    Route::patch('/periods/{period}/deactivate', [PeriodController::class, 'deactivate'])->name('periods.deactivate');
+    Route::delete('/periods/{period}', [PeriodController::class, 'destroy'])->name('periods.destroy');
 
     // Kelola Akun OPD
     Route::resource('opds', OpdController::class);

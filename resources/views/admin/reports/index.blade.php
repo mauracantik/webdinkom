@@ -72,11 +72,13 @@
                 <form action="{{ route('admin.reports.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-end">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tahun Penilaian</label>
-                        <select name="tahun" class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-xs bg-slate-50/50 focus:bg-white focus:ring-1 focus:ring-blue-500 outline-none">
-                            @foreach([2024, 2025, 2026, 2027] as $thn)
-                                <option value="{{ $thn }}" {{ $selectedYear == $thn ? 'selected' : '' }}>{{ $thn }}</option>
-                            @endforeach
-                        </select>
+                        <select name="tahun" class="...">
+    @foreach($listPeriods as $period)
+        <option value="{{ $period->year }}" {{ $selectedYear == $period->year ? 'selected' : '' }}>
+            Tahun {{ $period->year }} {{ $period->is_active ? '(Aktif)' : '' }}
+        </option>
+    @endforeach
+</select>
                     </div>
 
                     <div>
