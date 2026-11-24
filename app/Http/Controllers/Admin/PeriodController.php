@@ -77,4 +77,14 @@ class PeriodController extends Controller
 
         return back()->with('success', "Periode Tahun {$year} berhasil dihapus.");
     }
+    public function index()
+    {
+        $periods = Period::withCount('categories')
+                        ->orderByDesc('year')
+                        ->get();
+
+        $activePeriod = $periods->firstWhere('is_active', true);
+
+        return view('admin.periods.index', compact('periods', 'activePeriod'));
+    }
 }

@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\ReportController;
 
+
 // Controller OPD
 use App\Http\Controllers\Opd\DashboardController as OpdDashboardController;
 use App\Http\Controllers\Opd\SubmissionController as OpdSubmissionController;
@@ -40,6 +41,7 @@ Route::middleware(['auth', 'role:master_admin'])->prefix('admin')->name('admin.'
     Route::patch('/periods/{period}/activate', [PeriodController::class, 'activate'])->name('periods.activate');
     Route::patch('/periods/{period}/deactivate', [PeriodController::class, 'deactivate'])->name('periods.deactivate');
     Route::delete('/periods/{period}', [PeriodController::class, 'destroy'])->name('periods.destroy');
+    Route::get('/periods', [PeriodController::class, 'index'])->name('periods.index');
 
     // Kelola Akun OPD
     Route::resource('opds', OpdController::class);
@@ -88,3 +90,4 @@ Route::middleware(['auth', 'role:opd'])->prefix('opd')->name('opd.')->group(func
     // Notifikasi
     Route::patch('/notifications/{notification}/read', [OpdDashboardController::class, 'markNotificationRead'])->name('notifications.read');
 });
+

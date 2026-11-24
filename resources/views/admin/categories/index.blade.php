@@ -25,63 +25,7 @@
 
 <div class="flex h-screen overflow-hidden">
 
-    {{-- SIDEBAR --}}
-    <aside id="sidebar" class="w-64 bg-slate-800 text-white flex flex-col shrink-0 h-screen overflow-y-auto">
-        <div class="px-6 py-5 border-b border-slate-700">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <img src="{{ asset('images/logo-pemda.png') }}" alt="Logo" class="w-9 h-9 rounded-full bg-white object-contain shrink-0">
-                    <span class="text-lg font-bold tracking-wide">SIMONEVKOM</span>
-                </div>
-                <button onclick="closeSidebar()" class="lg:hidden p-1 rounded hover:bg-slate-700 transition-colors">
-                    <svg class="w-6 h-6 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <nav class="flex-1 py-4">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.dashboard') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                Dashboard
-            </a>
-            <a href="{{ route('admin.verifikasi.index') }}" class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.verifikasi.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                Verifikasi Berkas
-            </a>
-            <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.reports.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Laporan & Rekap
-            </a>
-            <a href="{{ route('admin.opds.index') }}" class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.opds.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                Kelola OPD
-            </a>
-            <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.categories.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
-                Kategori & Bobot
-            </a>
-            <a href="{{ route('admin.announcements.index') }}" class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.announcements.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
-                Pengumuman
-            </a>
-            <a href="{{ route('admin.news.index') }}" class="flex items-center gap-3 px-6 py-3 {{ request()->routeIs('admin.news.*') ? 'bg-blue-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-700 hover:text-white transition-colors' }}">
-                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
-                Kelola Berita
-            </a>
-        </nav>
-
-        <div class="px-6 py-4 border-t border-slate-700">
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="flex items-center gap-3 w-full text-slate-300 hover:text-white transition-colors">
-                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    LogOut
-                </button>
-            </form>
-        </div>
-    </aside>
+    @include('admin.partials.sidebar')
 
     {{-- MAIN CONTENT --}}
     <main class="flex-1 flex flex-col overflow-y-auto min-w-0">
@@ -128,13 +72,13 @@
                 </div>
             @endif
 
-            {{-- PANEL MANAJEMEN PERIODE TAHUN --}}
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-                    <form method="GET" action="{{ route('admin.categories.index') }}" class="flex items-center gap-2">
-                        <label for="period_select" class="text-xs font-bold uppercase tracking-wider text-gray-500">Periode:</label>
+            {{-- TOOLBAR: PERIOD SELECTOR + TAMBAH KATEGORI --}}
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <form method="GET" action="{{ route('admin.categories.index') }}" class="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-sm">
+                        <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         <select id="period_select" name="period_id" onchange="this.form.submit()"
-                                class="px-3.5 py-2 bg-slate-50 border border-gray-300 rounded-lg text-sm font-bold text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                                class="bg-transparent text-sm font-semibold text-gray-800 focus:outline-none cursor-pointer pr-1">
                             @forelse($periods as $p)
                                 <option value="{{ $p->id }}" {{ $selectedPeriod?->id == $p->id ? 'selected' : '' }}>
                                     Tahun {{ $p->year }} — {{ $p->name }} {{ $p->is_active ? '(AKTIF)' : '' }}
@@ -147,69 +91,44 @@
 
                     @if($selectedPeriod)
                         @if($selectedPeriod->is_active)
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 self-start sm:self-center">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                Periode Aktif Berjalan
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Periode Aktif
                             </span>
                         @else
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gray-200 text-gray-700 self-start sm:self-center">
-                                Non-Aktif (Arsip / Draft)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold bg-gray-200 text-gray-600">
+                                Non-Aktif
                             </span>
                         @endif
                     @endif
+
+                    <a href="{{ route('admin.periods.index') }}" class="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 hover:underline font-medium">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        Kelola Periode
+                    </a>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    @if($selectedPeriod)
-                        @if(!$selectedPeriod->is_active)
-                            <form method="POST" action="{{ route('admin.periods.activate', $selectedPeriod->id) }}">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm">
-                                    Aktifkan Tahun {{ $selectedPeriod->year }}
-                                </button>
-                            </form>
-                        @else
-                            <form method="POST" action="{{ route('admin.periods.deactivate', $selectedPeriod->id) }}">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit" onclick="return confirm('Nonaktifkan periode ini? OPD tidak akan melihat instrumen penilaian sampai ada periode yang diaktifkan kembali.');"
-                                        class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm">
-                                    Nonaktifkan Periode
-                                </button>
-                            </form>
-                        @endif
-                    @endif
-
-                    <button type="button" onclick="openPeriodModal()"
-                            class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                        Tambah Periode Tahun
-                    </button>
-                </div>
-            </div>
-
-            {{-- HEADER & TAMBAH KATEGORI --}}
-            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0">
-                        <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
-                    </div>
-                    <div>
-                        <h2 class="text-base md:text-lg font-bold text-gray-800">
-                            Instrumen Penilaian {{ $selectedPeriod ? 'Tahun ' . $selectedPeriod->year : '' }}
-                        </h2>
-                        <p class="text-sm text-gray-500">Kelola indikator dan bobot poin. Nilai total akumulasi seluruh indikator maksimal 100 poin per periode.</p>
-                    </div>
-                </div>
                 <button type="button" onclick="openCategoryModal()" {{ !$selectedPeriod ? 'disabled' : '' }}
-                        class="shrink-0 inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors shadow-sm">
+                        class="shrink-0 inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors shadow-sm self-start sm:self-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     Tambah Kategori
                 </button>
             </div>
 
-            {{-- WIDGET TOTAL AKUMULASI (100 POIN PER PERIODE) --}}
+            {{-- HEADER INSTRUMEN --}}
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6 flex items-center gap-4">
+                <div class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
+                </div>
+                <div>
+                    <h2 class="text-base md:text-lg font-bold text-gray-800">
+                        Instrumen Penilaian {{ $selectedPeriod ? 'Tahun ' . $selectedPeriod->year : '' }}
+                    </h2>
+                    <p class="text-sm text-gray-500">Kelola indikator dan bobot poin. Nilai total akumulasi seluruh indikator maksimal 100 poin per periode.</p>
+                </div>
+            </div>
+
+            {{-- WIDGET TOTAL AKUMULASI --}}
             <div class="p-4 md:p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm {{ $totalBobotSemua == 100.0 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900' }}">
                 <div class="flex items-center gap-3.5">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base {{ $totalBobotSemua == 100.0 ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900' }}">
@@ -237,7 +156,6 @@
                 @forelse($categories as $category)
                     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
 
-                        {{-- Header Kategori (klik untuk toggle) --}}
                         <div class="p-4 md:p-5 bg-slate-50 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer select-none"
                              onclick="toggleCategory(this)">
                             <div class="flex items-start md:items-center gap-3">
@@ -268,14 +186,12 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
                                 </form>
-                                {{-- Chevron toggle --}}
                                 <svg class="cat-chevron w-5 h-5 text-gray-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                                 </svg>
                             </div>
                         </div>
 
-                        {{-- Tabel Indikator (tersembunyi by default) --}}
                         <div class="cat-body hidden overflow-x-auto">
                             <table class="w-full text-sm">
                                 <thead>
@@ -345,41 +261,6 @@
 
         </div>
     </main>
-</div>
-
-{{-- MODAL TAMBAH PERIODE TAHUN --}}
-<div id="modalPeriod" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100">
-        <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-            <h3 class="text-base font-bold text-gray-800">Buat Periode Evaluasi Baru</h3>
-            <button onclick="closePeriodModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
-        </div>
-
-        <form method="POST" action="{{ route('admin.periods.store') }}" class="space-y-4 pt-4">
-            @csrf
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Tahun Evaluasi</label>
-                <input type="number" name="year" required min="2020" max="2099" placeholder="Misal: 2027"
-                       class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-blue-500 outline-none">
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Nama / Keterangan Periode</label>
-                <input type="text" name="name" required placeholder="Misal: Monev KIP Tahun 2027"
-                       class="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-            </div>
-
-            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer pt-1">
-                <input type="checkbox" name="is_active" value="1" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                <span>Langsung aktifkan periode ini (menonaktifkan tahun sebelumnya)</span>
-            </label>
-
-            <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
-                <button type="button" onclick="closePeriodModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition-colors">Batal</button>
-                <button type="submit" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-sm font-medium transition-colors shadow-sm">Simpan Periode</button>
-            </div>
-        </form>
-    </div>
 </div>
 
 {{-- MODAL TAMBAH KATEGORI --}}
@@ -505,30 +386,17 @@
         document.getElementById('sidebar-overlay').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
     }
-
     function closeSidebar() {
         document.getElementById('sidebar').classList.remove('open');
         document.getElementById('sidebar-overlay').classList.add('hidden');
         document.body.style.overflow = '';
     }
-
-    // Modal Periode Tahun
-    function openPeriodModal() {
-        document.getElementById('modalPeriod').classList.remove('hidden');
-    }
-    function closePeriodModal() {
-        document.getElementById('modalPeriod').classList.add('hidden');
-    }
-
-    // Modal Kategori
     function openCategoryModal() {
         document.getElementById('modalCategory').classList.remove('hidden');
     }
     function closeCategoryModal() {
         document.getElementById('modalCategory').classList.add('hidden');
     }
-
-    // Modal Tambah Indikator
     function openIndicatorModal(categoryId, categoryName) {
         const form = document.getElementById('formAddIndicator');
         form.action = `/admin/categories/${categoryId}/indicators`;
@@ -538,7 +406,6 @@
     function closeIndicatorModal() {
         document.getElementById('modalIndicator').classList.add('hidden');
     }
-
     function toggleCategory(header) {
         const body = header.nextElementSibling;
         const chevron = header.querySelector('.cat-chevron');
@@ -546,8 +413,6 @@
         body.classList.toggle('hidden', isOpen);
         chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
     }
-
-    // Modal Edit Indikator
     function openEditIndicatorModal(categoryId, indicatorId, name, description, weight) {
         const form = document.getElementById('formEditIndicator');
         form.action = `/admin/categories/${categoryId}/indicators/${indicatorId}`;
