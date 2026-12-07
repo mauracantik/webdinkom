@@ -524,8 +524,10 @@
       </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-6 pt-6 text-center text-[11px] text-blue-300/60">
-      &copy; 2026 SIMONEVKOM - TIM DESAIN TEKNIS.
+    <div class="max-w-7xl mx-auto px-6 pt-6 text-center text-[11px] text-blue-300/60 space-y-1.5">
+      <p>&copy; 2026 SIMONEVKOM.</p>
+      <p><a href="https://instagram.com/k11dinkominfo_unisaziu" target="_blank" rel="noopener" class="font-semibold text-blue-200/80 hover:text-white transition">@k11dinkominfo_unisaziu</a></p>
+      <p>Maura - Kiki - Abel - Balqis - Farah</p>
     </div>
   </footer>
 
